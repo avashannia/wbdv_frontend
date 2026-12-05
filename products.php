@@ -118,16 +118,16 @@
                     data-sku="UNI-PR1"
                     data-type="Uniforms"
                     data-name="Coveralls (Royal Blue)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR1-Front-Coverall (Blue).png"
-                    data-back="Assets/Products/UNI-PR1-Back-Coverall (Blue).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR1-Front-Coverall (Blue).png"
+                    data-back="assets/Products/UNI-PR1-Back-Coverall (Blue).png"
                     data-price="1000.00"
                     data-material="100% Cotton Twill, Reflectorized Tape">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR1-Front-Coverall (Blue).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR1-Back-Coverall (Blue).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR1-Front-Coverall (Blue).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR1-Back-Coverall (Blue).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag bestseller">Bestseller</span>
                         </div>
@@ -150,16 +150,16 @@
                     data-sku="UNI-PR2"
                     data-type="Uniforms"
                     data-name="Coveralls (Orange)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR2-Front-Coverall (Orange).png"
-                    data-back="Assets/Products/UNI-PR2-Back-Coverall (Orange).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR2-Front-Coverall (Orange).png"
+                    data-back="assets/Products/UNI-PR2-Back-Coverall (Orange).png"
                     data-price="1000.00"
                     data-material="100% Cotton Twill, Reflectorized Tape">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR2-Front-Coverall (Orange).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR2-Back-Coverall (Orange).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR2-Front-Coverall (Orange).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR2-Back-Coverall (Orange).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -182,16 +182,16 @@
                     data-sku="UNI-PR3"
                     data-type="Uniforms"
                     data-name="Coveralls (Khaki)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR3-Front-Coverall (Khaki).png"
-                    data-back="Assets/Products/UNI-PR3-Back-Coverall (Khaki).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Coverall.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR3-Front-Coverall (Khaki).png"
+                    data-back="assets/Products/UNI-PR3-Back-Coverall (Khaki).png"
                     data-price="1000.00"
                     data-material="100% Cotton Twill, Reflectorized Tape">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR3-Front-Coverall (Khaki).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR3-Back-Coverall (Khaki).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR3-Front-Coverall (Khaki).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR3-Back-Coverall (Khaki).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag sale">Sale</span>
                         </div>
@@ -214,16 +214,16 @@
                     data-sku="UNI-PR4"
                     data-type="Uniforms"
                     data-name="Chef's Polo Long Sleeve (Ver. 1)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Top (Long Sleeve).png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR4-Front-Top1.png"
-                    data-back="Assets/Products/UNI-PR4-Back-Top1.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Top (Long Sleeve).png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR4-Front-Top1.png"
+                    data-back="assets/Products/UNI-PR4-Back-Top1.png"
                     data-price="800.00"
                     data-material="Poly-Cotton Blend, Breathable Fabric">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR4-Front-Top1.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR4-Back-Top1.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR4-Front-Top1.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR4-Back-Top1.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -246,16 +246,16 @@
                     data-sku="UNI-PR5"
                     data-type="Uniforms"
                     data-name="Chef's Polo Long Sleeve (Ver. 2)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Top (Long Sleeve).png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR5-Front-Top2.png"
-                    data-back="Assets/Products/UNI-PR5-Back-Top2.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Top (Long Sleeve).png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR5-Front-Top2.png"
+                    data-back="assets/Products/UNI-PR5-Back-Top2.png"
                     data-price="950.00"
                     data-material="100% Cotton Twill, Breathable Fabric">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR5-Front-Top2.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR5-Back-Top2.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR5-Front-Top2.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR5-Back-Top2.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -278,16 +278,16 @@
                     data-sku="UNI-PR6"
                     data-type="Uniforms"
                     data-name="Kitchen Crew Polo"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Top (Short Sleeve).png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR6-Front-Top3.png"
-                    data-back="Assets/Products/UNI-PR6-Back-Top3.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Top (Short Sleeve).png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR6-Front-Top3.png"
+                    data-back="assets/Products/UNI-PR6-Back-Top3.png"
                     data-price="800.00"
                     data-material="Poly-Cotton Blend, Breathable Fabric">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR6-Front-Top3.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR6-Back-Top3.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR6-Front-Top3.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR6-Back-Top3.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag bestseller">Bestseller</span>
                         </div>
@@ -310,16 +310,16 @@
                     data-sku="UNI-PR7"
                     data-type="Uniforms"
                     data-name="Chef's Pants"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Pants.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR7-Front-Pants1.png"
-                    data-back="Assets/Products/UNI-PR7-Back-Pants1.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Pants.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR7-Front-Pants1.png"
+                    data-back="assets/Products/UNI-PR7-Back-Pants1.png"
                     data-price="500.00"
                     data-material="Poly-Cotton Blend, Breathable Fabric">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR7-Front-Pants1.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR7-Back-Pants1.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR7-Front-Pants1.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR7-Back-Pants1.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag sale">Sale</span>
                         </div>
@@ -342,16 +342,16 @@
                     data-sku="UNI-PR8"
                     data-type="Uniforms"
                     data-name="Kitchen Crew Checkered Pants"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Pants.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR8-Front-Pants2.png"
-                    data-back="Assets/Products/UNI-PR8-Back-Pants2.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Pants.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR8-Front-Pants2.png"
+                    data-back="assets/Products/UNI-PR8-Back-Pants2.png"
                     data-price="500.00"
                     data-material="Poly-Cotton Blend, Breathable Fabric">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR8-Front-Pants2.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR8-Back-Pants2.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR8-Front-Pants2.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR8-Back-Pants2.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag bestseller">Bestseller</span>
                         </div>
@@ -374,16 +374,16 @@
                     data-sku="UNI-PR9"
                     data-type="Uniforms"
                     data-name="Winter Jacket"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Jackets.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR9-Front-Jacket1.png"
-                    data-back="Assets/Products/UNI-PR9-Back-Jacket1.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Jackets.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR9-Front-Jacket1.png"
+                    data-back="assets/Products/UNI-PR9-Back-Jacket1.png"
                     data-price="1500.00"
                     data-material="Polyester Outer Shell, Reflectorized Tape">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR9-Front-Jacket1.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR9-Back-Jacket1.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR9-Front-Jacket1.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR9-Back-Jacket1.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -406,16 +406,16 @@
                     data-sku="UNI-PR10"
                     data-type="Uniforms"
                     data-name="Ordinary Jacket"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Jackets.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
-                    data-front="Assets/Products/UNI-PR10-Front-Jacket2.png"
-                    data-back="Assets/Products/UNI-PR10-Back-Jacket2.png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Jackets.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Uniforms.png"
+                    data-front="assets/Products/UNI-PR10-Front-Jacket2.png"
+                    data-back="assets/Products/UNI-PR10-Back-Jacket2.png"
                     data-price="1500.00"
                     data-material="Polyester Outer Shell, Reflectorized Tape">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/UNI-PR10-Front-Jacket2.png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/UNI-PR10-Back-Jacket2.png" class="img-back" alt="Back View">
+                        <img src="assets/Products/UNI-PR10-Front-Jacket2.png" class="img-front" alt="Front View">
+                        <img src="assets/Products/UNI-PR10-Back-Jacket2.png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -447,16 +447,16 @@
                     data-sku="SHO-PR1"
                     data-type="Shoes"
                     data-name="MG Safety (High Cut)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
-                    data-front="Assets/Products/SHO-PR1-Front-High Cut (MG Safety).png"
-                    data-back="Assets/Products/SHO-PR1-Back-High Cut (MG Safety).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
+                    data-front="assets/Products/SHO-PR1-Front-High Cut (MG Safety).png"
+                    data-back="assets/Products/SHO-PR1-Back-High Cut (MG Safety).png"
                     data-price="1500.00"
                     data-material="Full-grain Leather, Carbon Steel Toe Cap">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/SHO-PR1-Front-High Cut (MG Safety).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/SHO-PR1-Back-High Cut (MG Safety).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/SHO-PR1-Front-High Cut (MG Safety).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/SHO-PR1-Back-High Cut (MG Safety).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag bestseller">Bestseller</span>
                         </div>
@@ -479,16 +479,16 @@
                     data-sku="SHO-PR2"
                     data-type="Shoes"
                     data-name="Rockwinner (Low Cut)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
-                    data-front="Assets/Products/SHO-PR2-Front-Low Cut (Rockwinner).png"
-                    data-back="Assets/Products/SHO-PR2-Back-Low Cut (Rockwinner).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
+                    data-front="assets/Products/SHO-PR2-Front-Low Cut (Rockwinner).png"
+                    data-back="assets/Products/SHO-PR2-Back-Low Cut (Rockwinner).png"
                     data-price="1200.00"
                     data-material="Full-grain Leather, Carbon Steel Toe Cap">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/SHO-PR2-Front-Low Cut (Rockwinner).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/SHO-PR2-Back-Low Cut (Rockwinner).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/SHO-PR2-Front-Low Cut (Rockwinner).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/SHO-PR2-Back-Low Cut (Rockwinner).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag new">New</span>
                         </div>
@@ -511,16 +511,16 @@
                     data-sku="SHO-PR3"
                     data-type="Shoes"
                     data-name="MG Safety (Low Cut)"
-                    data-extra1="Assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
-                    data-extra2="Assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
-                    data-front="Assets/Products/SHO-PR3-Front-Low Cut (MG Safety).png"
-                    data-back="Assets/Products/SHO-PR3-Back-Low Cut (MG Safety).png"
+                    data-extra1="assets/Products/Modal/SizeGuide-Front and Back-Shoes.png"
+                    data-extra2="assets/Products/Modal/SizeGuide-Measurements-Shoes.png"
+                    data-front="assets/Products/SHO-PR3-Front-Low Cut (MG Safety).png"
+                    data-back="assets/Products/SHO-PR3-Back-Low Cut (MG Safety).png"
                     data-price="1200.00"
                     data-material="Full-grain Leather, Carbon Steel Toe Cap">
 
                     <div class="card-image-wrap"> 
-                        <img src="Assets/Products/SHO-PR3-Front-Low Cut (MG Safety).png" class="img-front" alt="Front View">
-                        <img src="Assets/Products/SHO-PR3-Back-Low Cut (MG Safety).png" class="img-back" alt="Back View">
+                        <img src="assets/Products/SHO-PR3-Front-Low Cut (MG Safety).png" class="img-front" alt="Front View">
+                        <img src="assets/Products/SHO-PR3-Back-Low Cut (MG Safety).png" class="img-back" alt="Back View">
                         <div class="card-badges">
                             <span class="badge-tag sale">Sale</span>
                         </div>
