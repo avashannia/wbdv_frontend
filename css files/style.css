@@ -29,7 +29,13 @@
   --panel-mix: color-mix(in srgb, var(--mint) 22%, var(--bg));
 }
 :root[data-theme="dark"] {
-  --bg: #012210; /* 040f0a;*/
+  --bg: #0f2a1c; /* deep forest */
+  --deep: #0f2a1c;
+  --dl: #2e5340;
+  --dm: #6f8f7b;
+  --dt: #b9cdc1;
+  --ph1: #2f6044;
+  --lime: #d4f04e;
   --ink: #ebe6d5;
   --fill: #0b2a1e;
   --accent: #34d27b;
@@ -41,13 +47,17 @@
   --hero-shadow: 0 0 18px rgba(235, 230, 213, 0.35);
   --sh: 0 14px 40px rgba(0, 0, 0, 0.6);
   --lbl: #7fdcab;
-  --wash1: color-mix(in srgb, var(--accent) 16%, transparent);
-  --wash2: color-mix(in srgb, var(--gold) 10%, transparent);
-  --t1: color-mix(in srgb, var(--pine) 30%, var(--bg));
-  --t2: color-mix(in srgb, var(--gold) 14%, var(--bg));
-  --t3: color-mix(in srgb, var(--accent) 16%, var(--bg));
-  --t4: color-mix(in srgb, var(--mint) 12%, var(--bg));
-  --panel-mix: color-mix(in srgb, var(--pine) 22%, var(--bg));
+  --wash1: color-mix(in srgb, var(--ph1) 75%, transparent);
+  --wash2: color-mix(in srgb, var(--lime) 9%, transparent);
+  --t1: color-mix(in srgb, var(--ph1) 62%, var(--bg));
+  --t2: color-mix(
+    in srgb,
+    var(--lime) 10%,
+    color-mix(in srgb, var(--dl) 70%, var(--bg))
+  );
+  --t3: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  --t4: color-mix(in srgb, var(--dm) 36%, var(--bg));
+  --panel-mix: color-mix(in srgb, var(--dl) 68%, var(--bg));
 }
 :root {
   --panel: var(--panel-mix);
@@ -2479,4 +2489,178 @@ footer {
 }
 :root[data-theme="dark"] .hi-hello i {
   color: var(--accent);
+}
+
+/* THREE PILLARS: picture block colours (these used to be inline in index.php) */
+.pil:nth-child(1) .pil-img {
+  --c1: #0f3d2c;
+  --c2: #2f8f63;
+}
+.pil:nth-child(2) .pil-img {
+  --c1: #2fbf71;
+  --c2: #8fdcb0;
+  --pt: #0f3d2c;
+}
+.pil:nth-child(3) .pil-img {
+  --c1: #e6b73c;
+  --c2: #f3d77f;
+  --pt: #0f3d2c;
+}
+
+/* ===== DARK THEME: livelier green backgrounds =====
+   Only backgrounds change here. Text, buttons, icons and accents stay as they were.
+   Each section gets its own soft green glow (full width, fading at the edges). */
+:root[data-theme="dark"] section:not(.intro),
+:root[data-theme="dark"] .fill {
+  position: relative;
+}
+:root[data-theme="dark"] #services::before,
+:root[data-theme="dark"] #craft::before,
+:root[data-theme="dark"] #preview::before,
+:root[data-theme="dark"] .support::before,
+:root[data-theme="dark"] #contact::before,
+:root[data-theme="dark"] .fill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .intro {
+  background:
+    radial-gradient(60% 45% at 88% 8%, rgba(47, 96, 68, 0.7), transparent 72%),
+    radial-gradient(
+      50% 40% at 4% 85%,
+      rgba(212, 240, 78, 0.07),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #153a28, var(--bg) 70%);
+}
+:root[data-theme="dark"] .fill::before {
+  background: radial-gradient(
+    50% 42% at 50% 34%,
+    rgba(47, 96, 68, 0.6),
+    transparent 75%
+  );
+}
+:root[data-theme="dark"] #services::before {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(46, 83, 64, 0.7) 14%,
+    rgba(36, 74, 54, 0.8) 52%,
+    rgba(46, 83, 64, 0.7) 88%,
+    transparent
+  );
+}
+:root[data-theme="dark"] #craft::before {
+  background:
+    radial-gradient(
+      60% 50% at 10% 28%,
+      rgba(47, 96, 68, 0.75),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 94% 80%,
+      rgba(212, 240, 78, 0.09),
+      transparent 70%
+    );
+}
+:root[data-theme="dark"] #preview::before {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(47, 96, 68, 0.55) 22%,
+    rgba(47, 96, 68, 0.55) 78%,
+    transparent
+  );
+}
+:root[data-theme="dark"] .support::before {
+  background: radial-gradient(
+    70% 60% at 50% 0%,
+    rgba(46, 83, 64, 0.85),
+    transparent 75%
+  );
+}
+:root[data-theme="dark"] #contact::before {
+  background: radial-gradient(
+    60% 60% at 50% 100%,
+    rgba(212, 240, 78, 0.08),
+    transparent 70%
+  );
+}
+:root[data-theme="dark"] .cta-box {
+  background: linear-gradient(
+    135deg,
+    var(--ph1),
+    color-mix(in srgb, var(--ph1) 35%, var(--fill))
+  );
+}
+
+/* ===== LINE-BORDER CARDS =====
+   Thin hairline borders in the same colour as the site's line tokens, a touch brighter on the
+   top edge, and they glow green on hover. Add class="lc" to any other card to get the same look. */
+:root {
+  --card-line: var(--line);
+  --card-line-top: color-mix(in srgb, var(--card-line) 72%, var(--ink));
+  --card-line-hi: color-mix(in srgb, var(--accent) 55%, var(--line));
+  --card-line-on: color-mix(
+    in srgb,
+    var(--on) 20%,
+    transparent
+  ); /* for cards with a dark/colour fill */
+}
+.pil,
+.svc-fig,
+.chat,
+.lc {
+  border: 1px solid var(--card-line);
+  border-top-color: var(--card-line-top);
+}
+.sk {
+  border-top-color: var(--card-line-top);
+}
+.cta-box,
+.mt {
+  border: 1px solid var(--card-line-on);
+}
+.msg:not(.me) {
+  border: 1px solid var(--card-line);
+}
+.hi-hello {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.pil:hover,
+.sk:hover,
+.svc-fig:hover,
+.lc:hover {
+  border-color: var(--card-line-hi);
+}
+.mt:hover,
+.cta-box:hover {
+  border-color: var(--card-line-hi);
+}
+
+/* greeting pill is a link to the account page */
+a.hi-hello {
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s,
+    border-color 0.25s;
+}
+a.hi-hello:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+a.hi-hello .hi-go {
+  font-size: 11px;
+  transition: transform 0.25s;
+}
+a.hi-hello:hover .hi-go {
+  transform: translateX(3px);
 }

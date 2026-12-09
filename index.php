@@ -2,24 +2,14 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-/* Name for the hero greeting. If your login saves the name under another key, add it to this list. */
-$cssp_name = '';
-foreach (['first_name', 'firstname', 'fname', 'username', 'user_name', 'name', 'fullname', 'full_name'] as $k) {
-    if (!empty($_SESSION[$k]) && is_string($_SESSION[$k])) {
-        $cssp_name = trim($_SESSION[$k]);
-        break;
-    }
-}
-if ($cssp_name === '' && !empty($_SESSION['user']) && is_array($_SESSION['user'])) {
-    foreach (['first_name', 'firstname', 'username', 'name', 'fullname'] as $k) {
-        if (!empty($_SESSION['user'][$k])) {
-            $cssp_name = trim((string) $_SESSION['user'][$k]);
-            break;
-        }
-    }
-}
-$cssp_parts = $cssp_name !== '' ? preg_split('/\s+/', $cssp_name) : [''];
+/* Who is logged in? session_user.php understands most login code; run whoami.php (localhost) to see your keys. */
+require_once __DIR__ . '/session_user.php';
+$cssp_user = cssp_session_user();
+$cssp_parts = $cssp_user ? preg_split('/\s+/', trim($cssp_user['name'])) : [''];
 $cssp_first = $cssp_parts[0];
+$cssp_hidden = $cssp_first === '' ? 'hidden' : '';
+$cssp_acct_href = $cssp_first !== '' ? './account.php' : './products.php?auth=login';
+$cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,11 +19,11 @@ $cssp_first = $cssp_parts[0];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>CSSP Garments Trading</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <script src="./js files/site_state.js?v=1"></script>
+    <script src="<?= cssp_asset('./js files/site_state.js') ?>"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="./css files/style.css?v=7">
+    <link rel="stylesheet" href="<?= cssp_asset('./css files/style.css') ?>">
 </head>
 
 <body>
@@ -74,7 +64,7 @@ $cssp_first = $cssp_parts[0];
                     </div>
                 </div>
             </li>
-            <li class="only-m"><a class="ddb" href="./products.php?auth=login"><i
+            <li class="only-m"><a class="ddb" href="<?= $cssp_acct_href ?>"><i
                         class="fa-solid fa-circle-user"></i>&nbsp; Account</a></li>
             <li class="only-m"><button class="ddb" data-open="search"><span><i
                             class="fa-solid fa-magnifying-glass"></i>&nbsp;
@@ -90,8 +80,9 @@ $cssp_first = $cssp_parts[0];
             <button class="ib" id="cartBtn" aria-label="Open cart"><i class="fa-solid fa-cart-shopping"></i><span
                     class="badge-c" id="cartCount">0</span></button>
             <button class="ib" id="searchBtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-            <a class="ib" id="acct" href="./products.php?auth=login" aria-label="Log in to your account"><i
-                    class="fa-solid fa-circle-user"></i></a>
+            <a class="ib" id="acct" href="<?= $cssp_acct_href ?>" aria-label="<?= $cssp_acct_label ?>">
+                <i class="fa-solid fa-circle-user"></i>
+            </a>
             <button class="ib" id="tg" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
             <button class="pill" data-open="quote">Get a Quote</button>
             <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><i
@@ -106,9 +97,12 @@ $cssp_first = $cssp_parts[0];
                 <div class="bk bk2"></div>
                 <!-- REPLACE this block with your own hero headline/buttons if they differ -->
                 <div class="hi">
-                    <p class="hi-hello" id="hiHello" <?= $cssp_first === '' ? ' hidden' : '' ?>><i
-                            class="fa-solid fa-hand"></i><span>Hello, <b
-                                id="hiName"><?= htmlspecialchars($cssp_first, ENT_QUOTES, 'UTF-8') ?></b>!</span></p>
+                    <a class="hi-hello" id="hiHello" href="./account.php" title="Open your account" <?= $cssp_hidden ?>>
+                        <i class="fa-solid fa-hand"></i>
+                        <span>Hello, <b
+                                id="hiName"><?= htmlspecialchars($cssp_first, ENT_QUOTES, 'UTF-8') ?></b>!</span>
+                        <i class="fa-solid fa-arrow-right hi-go" aria-hidden="true"></i>
+                    </a>
                     <h1 class="hi-title"><span class="ln"><span>Uniforms built</span></span><span class="ln"><span>for
                                 the crew.</span></span></h1>
                     <p class="hi-sub">Quality garments, bulk orders and custom uniforms for crews, kitchens and teams.
@@ -133,7 +127,7 @@ $cssp_first = $cssp_parts[0];
     <section class="intro" id="story">
         <div class="pils">
             <!-- Add your photos: assets/pillars/crew.jpg, quality.jpg, customer.jpg (the colour block shows until then) -->
-            <article class="pil rv" style="--n:0;--c1:#0f3d2c;--c2:#2f8f63">
+            <article class="pil rv" style="--n:0">
                 <div class="pil-head">
                     <h3>Made for the people who wear it.</h3>
                     <p>Comfortable cuts and sturdy fabric for long shifts on deck, in the kitchen or on site.</p>
@@ -145,7 +139,7 @@ $cssp_first = $cssp_parts[0];
                     <span class="pil-num">01</span>
                 </div>
             </article>
-            <article class="pil rv" style="--n:1;--c1:#2fbf71;--c2:#8fdcb0;--pt:#0f3d2c">
+            <article class="pil rv" style="--n:1">
                 <div class="pil-head">
                     <h3>Stitched, stressed and inspected.</h3>
                     <p>Seams are pull-tested and every batch is checked before it leaves our shop.</p>
@@ -157,7 +151,7 @@ $cssp_first = $cssp_parts[0];
                     <span class="pil-num">02</span>
                 </div>
             </article>
-            <article class="pil rv" style="--n:2;--c1:#e6b73c;--c2:#f3d77f;--pt:#0f3d2c">
+            <article class="pil rv" style="--n:2">
                 <div class="pil-head">
                     <h3>Your order, handled start to finish.</h3>
                     <p>Fast replies, honest prices and on-time delivery, from the first quote to the reorder.</p>
@@ -459,7 +453,46 @@ $cssp_first = $cssp_parts[0];
             <div class="sr" id="sr"></div>
         </div>
     </div>
-    <script src="./js files/script.js?v=7"></script>
+    <script src="<?= cssp_asset('./js files/script.js') ?>"></script>
+    <script>
+        /* Greeting + account links, driven by the shop's own login API (the same one products.php uses).
+           When logged in: show "Hello, Name!" and send the account icon to account.php, never to the login modal. */
+        (function () {
+            var hello = document.getElementById('hiHello');
+            var serverKnows = !!(hello && !hello.hidden);
+            var ACCOUNT = './account.php', LOGIN = './products.php?auth=login';
+            var SEL = '#acct, .only-m a[href*="account.php"], .only-m a[href*="auth=login"]';
+            var authed = serverKnows;
+            try { if (sessionStorage.getItem('cssp-authed') === '1') authed = true; } catch (e) { }
+
+            function sync() {
+                document.querySelectorAll(SEL).forEach(function (a) {
+                    a.setAttribute('href', authed ? ACCOUNT : LOGIN);
+                    if (a.id === 'acct') a.setAttribute('aria-label', authed ? 'Your account' : 'Log in to your account');
+                });
+            }
+            document.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest(SEL + ', #hiHello');
+                if (!a || !authed) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                window.location.href = ACCOUNT;
+            }, true);
+
+            sync();
+            fetch('./api/auth.php?action=session', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    authed = !!(d && d.authenticated);
+                    try { sessionStorage.setItem('cssp-authed', authed ? '1' : '0'); } catch (e) { }
+                    if (authed && d.user && typeof window.CSSPHello === 'function') {
+                        window.CSSPHello(String(d.user.full_name || d.user.name || d.user.email || '').trim());
+                    }
+                    sync();
+                })
+                .catch(function () { });
+        })();
+    </script>
 </body>
 
 </html>
