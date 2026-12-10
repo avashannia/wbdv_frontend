@@ -213,6 +213,19 @@ function cssp_db(): PDO
         qty       INTEGER NOT NULL DEFAULT 1,
         price     REAL NOT NULL DEFAULT 0
     )');
+    // Checkout simulation: extra order columns (added once to databases created before this version).
+    $have = array_column($pdo->query('PRAGMA table_info(account_orders)')->fetchAll(), 'name');
+    foreach ([
+        'discount' => 'REAL NOT NULL DEFAULT 0',
+        'voucher' => "TEXT NOT NULL DEFAULT ''",
+        'currency' => "TEXT NOT NULL DEFAULT 'PHP'",
+        'contact_email' => "TEXT NOT NULL DEFAULT ''",
+        'contact_phone' => "TEXT NOT NULL DEFAULT ''",
+    ] as $col => $def) {
+        if (!in_array($col, $have, true)) {
+            $pdo->exec('ALTER TABLE account_orders ADD COLUMN ' . $col . ' ' . $def);
+        }
+    }
     return $pdo;
 }
 
@@ -358,25 +371,19 @@ const CSSP_STATUS_LABEL = [
 
 function cssp_order_total(array $o): float
 {
-    $t = (float) $o['shipping'];
+    $t = (float) $o['shipping'] - (float) ($o['discount'] ?? 0);
     foreach ($o['items'] as $it) {
         $t += (float) $it['price'] * (int) $it['qty'];
     }
-    return $t;
+    return max(0.0, $t);
 }
 
-function cssp_orders(array $who): array
+/** Orders placed through the account-page checkout (stored in the local SQLite file). */
+function cssp_local_orders(string $key): array
 {
-    if (!empty($who['demo'])) {
-        return cssp_demo_orders();
-    }
-    $api = cssp_api_orders();
-    if ($api !== null) {
-        return $api;
-    }
     $db = cssp_db();
     $st = $db->prepare('SELECT * FROM account_orders WHERE user_key = ? ORDER BY created_at DESC, id DESC');
-    $st->execute([$who['key']]);
+    $st->execute([$key]);
     $orders = $st->fetchAll();
     $it = $db->prepare('SELECT name, variant, qty, price FROM account_order_items WHERE order_id = ? ORDER BY id ASC');
     foreach ($orders as &$o) {
@@ -385,6 +392,18 @@ function cssp_orders(array $who): array
     }
     unset($o);
     return $orders;
+}
+
+function cssp_orders(array $who): array
+{
+    $local = cssp_local_orders((string) $who['key']);
+    if (!empty($who['demo'])) {
+        $all = array_merge($local, cssp_demo_orders());
+    } else {
+        $all = array_merge(cssp_api_orders() ?? [], $local); // shop API orders + checkout orders
+    }
+    usort($all, static fn($a, $b) => (int) $b['created_at'] <=> (int) $a['created_at']);
+    return $all;
 }
 
 /** Turns the status words your shop uses into the five steps shown on the page. */
@@ -524,18 +543,32 @@ function cssp_order_cancel(array $who, string $orderNo): bool
  * Call this from your checkout once an order is placed, so it shows up in the customer's account.
  *   cssp_record_order($userKey, [
  *       ['name' => 'Coveralls (Navy)', 'variant' => 'L', 'qty' => 10, 'price' => 1000],
- *   ], ['shipping' => 250, 'payment' => 'Cash on delivery', 'ship_name' => 'Juan', 'ship_to' => 'Full address…']);
- * Returns the new order number.
+ *   ], ['shipping' => 250, 'payment' => 'Cash on delivery', 'ship_name' => 'Juan', 'ship_to' => 'Full address…',
+ *       'discount' => 100, 'voucher' => 'HOLIDAY2026', 'currency' => 'PHP']);
+ * Returns the new order number, formatted ORD-YYYYMMDD-#### (e.g. ORD-20261210-4829).
  */
 function cssp_record_order(string $userKey, array $items, array $o = []): string
 {
     $db = cssp_db();
     $db->beginTransaction();
     try {
-        $orderNo = 'CSSP-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+        // Order ID: ORD + year-month-day + a random 4-digit number, e.g. ORD-20261210-4829 (retry if taken)
+        $orderNo = '';
+        $chk = $db->prepare('SELECT 1 FROM account_orders WHERE order_no = ?');
+        for ($i = 0; $i < 15 && $orderNo === ''; $i++) {
+            $try = 'ORD-' . date('Ymd') . '-' . random_int(1000, 9999);
+            $chk->execute([$try]);
+            if (!$chk->fetchColumn()) {
+                $orderNo = $try;
+            }
+        }
+        if ($orderNo === '') {
+            throw new RuntimeException('Could not create an order number.');
+        }
         $db->prepare('INSERT INTO account_orders
-            (user_key, order_no, created_at, status, payment, shipping, ship_name, ship_to, notes)
-            VALUES (?,?,?,?,?,?,?,?,?)')
+            (user_key, order_no, created_at, status, payment, shipping, ship_name, ship_to, notes,
+             discount, voucher, currency, contact_email, contact_phone)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
             ->execute([
                 $userKey,
                 $orderNo,
@@ -545,7 +578,12 @@ function cssp_record_order(string $userKey, array $items, array $o = []): string
                 (float) ($o['shipping'] ?? 0),
                 (string) ($o['ship_name'] ?? ''),
                 (string) ($o['ship_to'] ?? ''),
-                (string) ($o['notes'] ?? '')
+                (string) ($o['notes'] ?? ''),
+                (float) ($o['discount'] ?? 0),
+                (string) ($o['voucher'] ?? ''),
+                (string) ($o['currency'] ?? 'PHP'),
+                (string) ($o['contact_email'] ?? ''),
+                (string) ($o['contact_phone'] ?? '')
             ]);
         $id = (int) $db->lastInsertId();
         $ins = $db->prepare('INSERT INTO account_order_items (order_id, name, variant, qty, price) VALUES (?,?,?,?,?)');
@@ -575,6 +613,398 @@ function cssp_update_order(string $orderNo, string $status, array $extra = []): 
     cssp_db()->prepare('UPDATE account_orders SET status = ?, courier = COALESCE(?, courier),
         tracking_no = COALESCE(?, tracking_no), eta = COALESCE(?, eta) WHERE order_no = ?')
         ->execute([$status, $extra['courier'] ?? null, $extra['tracking_no'] ?? null, $extra['eta'] ?? null, $orderNo]);
+}
+
+/* =====================================================================
+ * Checkout (simulation): voucher rules, strict validation, placing an order, receipt data.
+ * Nothing here talks to a payment provider. Card numbers and security codes are never sent
+ * to the server: the page only sends the brand, the last 4 digits and the expiry.
+ * ===================================================================== */
+
+/* Keep these 2 vouchers identical to VOUCHERS in js files/shop-core.js (amounts are in PHP). */
+const CSSP_VOUCHERS = [
+    'HOLIDAY2026' => ['title' => 'Holiday Sale', 'type' => 'percent', 'value' => 10.0, 'cap' => 500.0, 'min' => 0.0, 'expires' => '2027-01-31', 'first_order' => false],
+    'NEWUSER' => ['title' => 'New User', 'type' => 'fixed', 'value' => 150.0, 'cap' => 0.0, 'min' => 1000.0, 'expires' => '', 'first_order' => true],
+];
+const CSSP_CURRENCIES = ['PHP' => 1.0, 'USD' => 0.0172, 'EUR' => 0.0159];
+
+/** Is this voucher usable on this subtotal? Returns ['ok' => bool, 'discount' => float, 'message' => string]. */
+function cssp_voucher_apply(string $code, float $subtotal, bool $hasOrders): array
+{
+    $code = strtoupper(trim($code));
+    $v = CSSP_VOUCHERS[$code] ?? null;
+    $no = static fn(string $m): array => ['ok' => false, 'discount' => 0.0, 'message' => $m];
+    if ($v === null) {
+        return $no($code . ' is not a valid voucher code.');
+    }
+    if ($v['expires'] !== '' && time() > (int) strtotime($v['expires'] . ' 23:59:59')) {
+        return $no('The ' . $v['title'] . ' voucher has expired.');
+    }
+    if ($v['first_order'] && $hasOrders) {
+        return $no($code . ' is for first orders only.');
+    }
+    if ($subtotal <= 0) {
+        return $no('Add items to your cart to use a voucher.');
+    }
+    if ($subtotal < $v['min']) {
+        return $no('This voucher needs a subtotal of at least PHP ' . number_format($v['min'], 2) . '.');
+    }
+    $d = $v['type'] === 'percent'
+        ? min(round($subtotal * $v['value'] / 100, 2), $v['cap'] > 0 ? $v['cap'] : INF)
+        : min($v['value'], $subtotal);
+    return ['ok' => true, 'discount' => round((float) $d, 2), 'message' => ''];
+}
+
+function cssp_ck_len(string $s): int
+{
+    return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+}
+
+/** Trim, turn control characters / line breaks into spaces and collapse repeated spaces. */
+function cssp_ck_clean($v): string
+{
+    $s = is_scalar($v) ? (string) $v : '';
+    $s = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $s) ?? '';
+    $s = preg_replace('/\s+/u', ' ', $s) ?? '';
+    return trim($s);
+}
+
+/** [regex, hint] for a country's postal code (same table as POSTAL in checkout.js). */
+function cssp_ck_postal(string $country): array
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [
+            'Philippines' => ['/^\d{4}$/', '4 digits, e.g. 1900'],
+            'United States' => ['/^\d{5}(-\d{4})?$/', 'e.g. 10001'],
+            'Puerto Rico' => ['/^\d{5}(-\d{4})?$/', 'e.g. 00901'],
+            'Guam' => ['/^\d{5}(-\d{4})?$/', 'e.g. 96910'],
+            'Ecuador' => ['/^\d{6}$/', '6 digits'],
+            'Netherlands' => ['/^\d{4} ?[A-Za-z]{2}$/', 'e.g. 1012 AB'],
+            'Portugal' => ['/^\d{4}-\d{3}$/', 'e.g. 1000-001'],
+            'Ireland' => ['/^[A-Za-z0-9]{3} ?[A-Za-z0-9]{4}$/', 'Eircode, e.g. D02 X285'],
+            'Malta' => ['/^[A-Za-z]{3} ?\d{2,4}$/', 'e.g. VLT 1117'],
+            'Latvia' => ['/^(LV-)?\d{4}$/', 'e.g. LV-1050'],
+            'Greece' => ['/^\d{3} ?\d{2}$/', 'e.g. 105 57'],
+            'Slovakia' => ['/^\d{3} ?\d{2}$/', 'e.g. 811 01'],
+        ];
+        foreach (['Germany', 'France', 'Spain', 'Italy', 'Finland', 'Estonia', 'Croatia', 'Monaco', 'Montenegro'] as $c) {
+            $map[$c] = ['/^\d{5}$/', '5 digits'];
+        }
+        foreach (['Austria', 'Belgium', 'Luxembourg', 'Slovenia', 'Cyprus', 'Bulgaria', 'El Salvador', 'Panama'] as $c) {
+            $map[$c] = ['/^\d{4}$/', '4 digits'];
+        }
+    }
+    return $map[$country] ?? ['/^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$/', '3 to 10 letters or numbers'];
+}
+
+/**
+ * Strict validation of a checkout request. Returns [cleanData, errors]. Rules match checkout.js.
+ * Field keys in $errors: name, email, phone, country, region, city, postal, line1, line2, notes,
+ * plus voucher, payment, currency, items (shown above the form).
+ */
+function cssp_ck_validate(array $in, bool $hasOrders): array
+{
+    $c = [];
+    $e = [];
+    $rxName = '/^\p{L}[\p{L}\p{M} .\'’-]*$/u';
+    $rxPlace = '/^\p{L}[\p{L}\p{M} .\'’()-]*$/u';
+    $rxAddr = '/^[\p{L}\p{N} .,#\'’\/()-]+$/u';
+    $letters = static fn(string $s): int => (int) preg_match_all('/\p{L}/u', $s);
+
+    // Name
+    $v = cssp_ck_clean($in['name'] ?? '');
+    if ($v === '') {
+        $e['name'] = 'Enter your full name.';
+    } elseif (cssp_ck_len($v) > 80) {
+        $e['name'] = 'Name is too long (80 characters max).';
+    } elseif (!preg_match($rxName, $v)) {
+        $e['name'] = 'Use letters, spaces, apostrophes, hyphens or periods only (no numbers or symbols).';
+    } elseif ($letters($v) < 2) {
+        $e['name'] = 'Name must have at least 2 letters.';
+    }
+    $c['name'] = $v;
+
+    // Email
+    $v = trim((string) ($in['email'] ?? ''));
+    if ($v === '') {
+        $e['email'] = 'Enter your email address.';
+    } elseif (strpos($v, '@') === false) {
+        $e['email'] = 'Email must contain an @ symbol.';
+    } elseif (substr_count($v, '@') > 1) {
+        $e['email'] = 'Email can only contain one @ symbol.';
+    } elseif (
+        strlen($v) > 120 || strpos($v, '..') !== false
+        || !preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/', $v)
+        || !filter_var($v, FILTER_VALIDATE_EMAIL)
+    ) {
+        $e['email'] = 'Enter a valid email address, like name@example.com.';
+    }
+    $c['email'] = $v;
+
+    // Phone: digits only (optional leading +, spaces and dashes allowed), 7 to 15 digits
+    $v = trim((string) ($in['phone'] ?? ''));
+    $digits = preg_replace('/\D/', '', $v) ?? '';
+    if ($v === '') {
+        $e['phone'] = 'Enter your phone number.';
+    } elseif (preg_match('/[^\d+\s-]/', $v)) {
+        $e['phone'] = 'Phone number can only contain numbers (optional + at the start, spaces and dashes are fine).';
+    } elseif (strpos($v, '+') > 0 || substr_count($v, '+') > 1) {
+        $e['phone'] = 'The + sign is only allowed once, at the start.';
+    } elseif (strlen($digits) < 7 || strlen($digits) > 15) {
+        $e['phone'] = 'Phone number must have 7 to 15 digits.';
+    } elseif (preg_match('/^(\d)\1+$/', $digits)) {
+        $e['phone'] = 'Enter a real phone number.';
+    }
+    $c['phone'] = $v;
+
+    // Country, region, city, postal code
+    $country = cssp_ck_clean($in['country'] ?? '');
+    if ($country === '') {
+        $e['country'] = 'Choose your country.';
+    } elseif (cssp_ck_len($country) < 2 || cssp_ck_len($country) > 60 || !preg_match($rxPlace, $country)) {
+        $e['country'] = 'Choose a valid country.';
+    }
+    $c['country'] = $country;
+
+    $v = cssp_ck_clean($in['region'] ?? '');
+    $what = $country === 'Philippines' ? 'province' : 'state or region';
+    if ($v === '') {
+        $e['region'] = 'Enter your ' . $what . '.';
+    } elseif (cssp_ck_len($v) < 2 || cssp_ck_len($v) > 60 || !preg_match($rxPlace, $v)) {
+        $e['region'] = 'Enter a valid ' . $what . ' (letters, spaces, hyphens or periods; 2 to 60 characters).';
+    }
+    $c['region'] = $v;
+
+    $v = cssp_ck_clean($in['city'] ?? '');
+    if ($v === '') {
+        $e['city'] = 'Enter or choose your city.';
+    } elseif (cssp_ck_len($v) < 2 || cssp_ck_len($v) > 60 || !preg_match($rxPlace, $v)) {
+        $e['city'] = 'City can only contain letters, spaces, hyphens or periods (2 to 60 characters).';
+    }
+    $c['city'] = $v;
+
+    $v = cssp_ck_clean($in['postal'] ?? '');
+    [$prx, $phint] = cssp_ck_postal($country);
+    if ($v === '') {
+        $e['postal'] = 'Enter your postal code.';
+    } elseif (!preg_match($prx, $v)) {
+        $e['postal'] = 'Enter a valid postal code (' . $phint . ').';
+    }
+    $c['postal'] = $v;
+
+    // Address lines + notes
+    $v = cssp_ck_clean($in['line1'] ?? '');
+    if ($v === '') {
+        $e['line1'] = 'Enter your street address.';
+    } elseif (cssp_ck_len($v) < 5) {
+        $e['line1'] = 'Address is too short (at least 5 characters).';
+    } elseif (cssp_ck_len($v) > 120) {
+        $e['line1'] = 'Address is too long (120 characters max).';
+    } elseif (!$letters($v)) {
+        $e['line1'] = 'Include a street or building name, not just numbers.';
+    } elseif (!preg_match($rxAddr, $v)) {
+        $e['line1'] = 'Address has characters that are not allowed.';
+    }
+    $c['line1'] = $v;
+
+    $v = cssp_ck_clean($in['line2'] ?? '');
+    if ($v !== '' && (cssp_ck_len($v) < 2 || cssp_ck_len($v) > 120 || !preg_match($rxAddr, $v))) {
+        $e['line2'] = 'Address line 2 has characters or a length that is not allowed.';
+    }
+    $c['line2'] = $v;
+
+    $v = cssp_ck_clean($in['notes'] ?? '');
+    if (cssp_ck_len($v) > 200) {
+        $e['notes'] = 'Notes are limited to 200 characters.';
+    }
+    $c['notes'] = $v;
+
+    // Currency + payment method (GCash and COD only for PHP orders delivered in the Philippines)
+    $cur = strtoupper(cssp_ck_clean($in['currency'] ?? ''));
+    if (!isset(CSSP_CURRENCIES[$cur])) {
+        $e['currency'] = 'Choose PHP, USD or EUR.';
+        $cur = 'PHP';
+    }
+    $c['currency'] = $cur;
+    $local = $cur === 'PHP' && $country === 'Philippines';
+    $pay = (string) ($in['payment'] ?? '');
+    $allowed = $local ? ['gcash', 'maya', 'cod', 'card'] : ['maya', 'card'];
+    if (!in_array($pay, $allowed, true)) {
+        $e['payment'] = $pay === ''
+            ? 'Choose a payment method.'
+            : 'That payment method is not available for this currency and country.';
+    }
+    $c['payment'] = $pay;
+    $c['pay_label'] = '';
+    if ($pay === 'card') {
+        $brand = cssp_ck_clean($in['card_brand'] ?? '');
+        $last4 = (string) ($in['card_last4'] ?? '');
+        $exp = (string) ($in['card_exp'] ?? '');
+        $okExp = false;
+        if (preg_match('/^(\d{2})\/(\d{2})$/', $exp, $m) && (int) $m[1] >= 1 && (int) $m[1] <= 12) {
+            // the card must expire AFTER the current month/year
+            $okExp = ((2000 + (int) $m[2]) * 12 + (int) $m[1]) > ((int) date('Y') * 12 + (int) date('n'));
+        }
+        if (!in_array($brand, ['Visa', 'Mastercard', 'Amex', 'JCB', 'Discover', 'Card'], true) || !preg_match('/^\d{4}$/', $last4)) {
+            $e['payment'] = 'Please re-enter your card details.';
+        } elseif (!$okExp) {
+            $e['payment'] = 'The card expiry must be after the current month and year.';
+        }
+        $c['pay_label'] = 'Card ' . $brand . ' •••• ' . $last4 . ' (simulated)';
+    } elseif ($pay === 'gcash') {
+        $c['pay_label'] = 'GCash (simulated)';
+    } elseif ($pay === 'maya') {
+        $c['pay_label'] = 'PayMaya (simulated)';
+    } elseif ($pay === 'cod') {
+        $c['pay_label'] = 'Cash on Delivery';
+    }
+
+    // Items (prices are in PHP; in this simulation they come from the cart)
+    $items = [];
+    $sub = 0.0;
+    $raw = $in['items'] ?? null;
+    if (!is_array($raw) || !$raw || count($raw) > 60) {
+        $e['items'] = 'Your cart is empty. Add a product first.';
+    } else {
+        foreach ($raw as $it) {
+            $it = is_array($it) ? $it : [];
+            $name = cssp_ck_clean($it['name'] ?? '');
+            $qty = $it['qty'] ?? null;
+            $price = $it['price'] ?? null;
+            if (
+                $name === '' || cssp_ck_len($name) > 120 || !is_numeric($qty) || (int) $qty != $qty || (int) $qty < 1 || (int) $qty > 999
+                || !is_numeric($price) || (float) $price < 0 || (float) $price > 1000000 || cssp_ck_clean($it['sku'] ?? '') === ''
+            ) {
+                $e['items'] = 'One of the items in your cart is not valid. Please review your cart.';
+                break;
+            }
+            $items[] = ['name' => $name, 'variant' => mb_substr(cssp_ck_clean($it['variant'] ?? ''), 0, 60), 'qty' => (int) $qty, 'price' => round((float) $price, 2)];
+            $sub += round((float) $price, 2) * (int) $qty;
+        }
+    }
+    $c['items'] = $items;
+    $c['subtotal'] = round($sub, 2);
+
+    // Voucher (the server decides the discount, never the browser)
+    $c['voucher'] = '';
+    $c['discount'] = 0.0;
+    $code = strtoupper(cssp_ck_clean($in['voucher'] ?? ''));
+    if ($code !== '') {
+        $r = cssp_voucher_apply($code, $c['subtotal'], $hasOrders);
+        if ($r['ok']) {
+            $c['voucher'] = $code;
+            $c['discount'] = $r['discount'];
+        } else {
+            $e['voucher'] = $r['message'];
+        }
+    }
+    return [$c, $e];
+}
+
+/** Everything the PDF receipt needs, from an order array (same shape cssp_orders() returns). */
+function cssp_receipt_data(array $o, array $who = []): array
+{
+    $items = [];
+    $sub = 0.0;
+    foreach (($o['items'] ?? []) as $it) {
+        $q = (int) $it['qty'];
+        $p = (float) $it['price'];
+        $sub += $p * $q;
+        $items[] = ['name' => (string) $it['name'], 'variant' => (string) ($it['variant'] ?? ''), 'qty' => $q, 'price' => $p];
+    }
+    $ship = (float) ($o['shipping'] ?? 0);
+    $disc = (float) ($o['discount'] ?? 0);
+    $cur = (string) ($o['currency'] ?? 'PHP');
+    return [
+        'order_no' => (string) $o['order_no'],
+        'created_at' => (int) $o['created_at'],
+        'status' => (string) ($o['status'] ?? 'placed'),
+        'payment' => (string) ($o['payment'] ?? ''),
+        'currency' => isset(CSSP_CURRENCIES[$cur]) ? $cur : 'PHP',
+        'items' => $items,
+        'subtotal' => round($sub, 2),
+        'discount' => round($disc, 2),
+        'voucher' => (string) ($o['voucher'] ?? ''),
+        'shipping' => round($ship, 2),
+        'total' => round(max(0.0, $sub + $ship - $disc), 2),
+        'ship_name' => (string) (($o['ship_name'] ?? '') !== '' ? $o['ship_name'] : ($who['name'] ?? '')),
+        'ship_to' => (string) ($o['ship_to'] ?? ''),
+        'email' => (string) (($o['contact_email'] ?? '') !== '' ? $o['contact_email'] : ($who['email'] ?? '')),
+        'phone' => (string) (($o['contact_phone'] ?? '') !== '' ? $o['contact_phone'] : ($who['phone'] ?? '')),
+        'notes' => (string) ($o['notes'] ?? ''),
+    ];
+}
+
+/** Validates and records a checkout. Returns ['ok' => true, 'order_no' => ..., 'receipt' => [...]] or ['ok' => false, 'errors' => [...]]. */
+function cssp_ck_place(array $who, array $in): array
+{
+    $hasOrders = false;
+    foreach (cssp_orders($who) as $o) {
+        if (($o['status'] ?? '') !== 'cancelled') {
+            $hasOrders = true;
+            break;
+        }
+    }
+    [$c, $e] = cssp_ck_validate($in, $hasOrders);
+    if ($e) {
+        return ['ok' => false, 'errors' => $e, 'message' => 'Please check the highlighted details.'];
+    }
+    $shipTo = $c['name'] . ' · ' . $c['phone'] . "\n"
+        . $c['line1'] . ($c['line2'] !== '' ? ', ' . $c['line2'] : '') . "\n"
+        . $c['city'] . ', ' . $c['region'] . ' ' . $c['postal'] . "\n"
+        . $c['country'];
+    $orderNo = cssp_record_order((string) $who['key'], $c['items'], [
+        'payment' => $c['pay_label'],
+        'shipping' => 0,
+        'ship_name' => $c['name'],
+        'ship_to' => $shipTo,
+        'notes' => $c['notes'],
+        'discount' => $c['discount'],
+        'voucher' => $c['voucher'],
+        'currency' => $c['currency'],
+        'contact_email' => $c['email'],
+        'contact_phone' => $c['phone'],
+    ]);
+
+    if (!empty($in['save_address'])) { // optional: keep this address for next time (max 10)
+        try {
+            if (count(cssp_addresses((string) $who['key'])) < 10) {
+                cssp_address_save((string) $who['key'], null, [
+                    'label' => 'Checkout',
+                    'recipient' => $c['name'],
+                    'phone' => $c['phone'],
+                    'line1' => $c['line1'],
+                    'line2' => $c['line2'],
+                    'city' => $c['city'],
+                    'province' => $c['region'],
+                    'postal' => $c['postal'],
+                    'country' => $c['country'],
+                    'is_default' => 0,
+                ]);
+            }
+        } catch (Throwable $e2) {
+            error_log('[cssp checkout] address not saved: ' . $e2->getMessage());
+        }
+    }
+
+    $receipt = cssp_receipt_data([
+        'order_no' => $orderNo,
+        'created_at' => time(),
+        'status' => 'placed',
+        'payment' => $c['pay_label'],
+        'currency' => $c['currency'],
+        'shipping' => 0,
+        'discount' => $c['discount'],
+        'voucher' => $c['voucher'],
+        'ship_name' => $c['name'],
+        'ship_to' => $shipTo,
+        'notes' => $c['notes'],
+        'contact_email' => $c['email'],
+        'contact_phone' => $c['phone'],
+        'items' => $c['items'],
+    ], $who);
+    return ['ok' => true, 'order_no' => $orderNo, 'receipt' => $receipt];
 }
 
 /* ---------- sample data for the preview mode ---------- */

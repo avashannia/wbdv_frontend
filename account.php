@@ -425,7 +425,8 @@ $logoutOk = !$who['demo'];
                     <h1>Hi, <?= h($first) ?>.</h1>
                     <p class="ac-sub">
                         <?= h($profile['email']) ?><?= $profile['company'] !== '' ? ' · ' . h($profile['company']) : '' ?>
-                        · Customer since <?= h(date('F Y', (int) $profile['created_at'])) ?></p>
+                        · Customer since <?= h(date('F Y', (int) $profile['created_at'])) ?>
+                    </p>
                 </div>
             </div>
             <div class="ac-hero-act">
@@ -473,11 +474,13 @@ $logoutOk = !$who['demo'];
                         <?php if ($current): ?>
                             <p class="ac-cur-id"><b><?= h($current['order_no']) ?></b> · placed
                                 <?= h(date('M j, Y', (int) $current['created_at'])) ?> ·
-                                <?= ac_price(cssp_order_total($current)) ?></p>
+                                <?= ac_price(cssp_order_total($current)) ?>
+                            </p>
                             <?= ac_tracker($current) ?>
                             <?php if ((int) $current['eta'] > 0): ?>
                                 <p class="ac-note"><i class="fa-solid fa-calendar-check"></i> Estimated delivery
-                                    <b><?= h(date('l, M j', (int) $current['eta'])) ?></b></p><?php endif; ?>
+                                    <b><?= h(date('l, M j', (int) $current['eta'])) ?></b>
+                                </p><?php endif; ?>
                         <?php else: ?>
                             <div class="ac-empty"><i class="fa-solid fa-box-open"></i>
                                 <p>Nothing is on its way right now.</p><a class="pill" href="./products.php">Browse
@@ -634,7 +637,7 @@ $logoutOk = !$who['demo'];
                                                 Default</span><?php endif; ?>
                                     </header>
                                     <p><?= h($a['recipient']) ?><?= $a['phone'] !== '' ? ' · ' . h($a['phone']) : '' ?><br>
-                                        <?= h($a['line1']) ?>    <?= $a['line2'] !== '' ? ', ' . h($a['line2']) : '' ?><br>
+                                        <?= h($a['line1']) ?>     <?= $a['line2'] !== '' ? ', ' . h($a['line2']) : '' ?><br>
                                         <?= h($a['city']) ?>, <?= h($a['province']) ?>
                                         <?= h($a['postal']) ?><br><?= h($a['country']) ?>
                                     </p>
