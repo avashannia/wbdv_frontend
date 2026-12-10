@@ -114,7 +114,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p class="hi-sub">Quality garments, bulk orders and custom uniforms for crews, kitchens and teams.
                     </p>
                     <div class="hi-cta"><a class="pill" href="#preview">Browse products</a><a class="pill o"
-                            href="#story">See how we work</a></div>
+                            href="./aboutus.php">See how we work</a></div>
                 </div>
                 <div class="card-wrap">
                     <div class="card">
