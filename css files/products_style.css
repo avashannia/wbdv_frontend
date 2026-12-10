@@ -258,11 +258,13 @@ body {
 
 /* Preserve front and back product images */
 .card-image-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
     position: absolute;
+    inset: 0;
 }
+
 
 /* ==========================================
    PRODUCT BADGES
