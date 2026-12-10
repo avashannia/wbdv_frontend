@@ -63,7 +63,7 @@
                             <div class="col">
                                 <h4>Support</h4>
                                 <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
-                                <a href="./index.php#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a>
+                                <a href="./contactus.php#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a>
                                 <a href="./index.php#site-footer"><i class="fa-solid fa-file-lines"></i>Policies</a>
                             </div>
                         </div>
@@ -563,7 +563,9 @@
             <div class="fgrid">
                 <div class="fbrand"><img src="assets/logo.png" alt="CSSP logo">CSSP</div>
                 <div>
-                    <h4>Navigation</h4><a href="#story">Story</a><a href="#craft">Craft</a><a
+                    <h4>Navigation</h4>
+                    <a href="./aboutus.php">Story</a>
+                    <a href="./aboutus.php#manifesto">Craft</a><a
                         href="./products.php">Products</a>
                 </div>
                 <div>
