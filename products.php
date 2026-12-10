@@ -843,7 +843,7 @@
         <script src="./js files/input-guards.js?v=3"></script>
         <script src="js files/products_script.js?v=20"></script>
         <script src="./js files/shop-core.js"></script>
-        <script src="./js files/cart-extras.js?v=4"></script>
+        <script src="./js files/cart-extras.js?v=5"></script>
         <script src="./js files/receipt.js"></script>
         <script src="./js files/checkout-modal.js?v=4"></script>
     </body>

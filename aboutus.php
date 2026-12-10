@@ -595,7 +595,7 @@
         <script src="./js files/script.js?v=12"></script>
         <script src="./js files/aboutus_script.js"></script>
         <script src="./js files/shop-core.js"></script>
-        <script src="./js files/cart-extras.js?v=4"></script>
+        <script src="./js files/cart-extras.js?v=5"></script>
         <script src="./js files/receipt.js"></script>
         <script src="./js files/checkout-modal.js?v=4"></script>
 
