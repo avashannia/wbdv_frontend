@@ -743,6 +743,9 @@ $logoutOk = !$who['demo'];
     </footer>
 
     <script src="<?= cssp_asset('./js files/account.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/receipt.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/checkout.js') ?>"></script>
 </body>
 
 </html>

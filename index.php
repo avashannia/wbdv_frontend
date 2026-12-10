@@ -31,7 +31,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
     <nav class="nav" id="nav" aria-label="Main">
         <a class="brand" href="./index.php#top" aria-label="CSSP home"><img src="assets/logo.png" alt="">CSSP</a>
         <ul class="menu" id="menu">
-            <li class="dd"><button class="ddb" aria-expanded="false">Products <
+            <li class="dd"><button class="ddb" aria-expanded="false">Products <i
                         class="fa-solid fa-chevron-down"></i></button>
                 <div class="panel mega">
                     <div class="col">
@@ -451,6 +451,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
         </div>
     </div>
     <script src="<?= cssp_asset('./js files/script.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/cart-extras.js') ?>"></script>
     <script>
         /* Greeting + account links, driven by the shop's own login API (the same one products.php uses).
            When logged in: show "Hello, Name!" and send the account icon to account.php, never to the login modal. */

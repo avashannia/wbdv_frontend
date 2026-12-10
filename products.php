@@ -793,6 +793,7 @@
         <div id="toastContainer"></div>
 
         <script src="js files/products_script.js?v=15"></script>
-            
+        <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
+        <script src="<?= cssp_asset('./js files/cart-extras.js') ?>"></script>
     </body>
 </html>
