@@ -376,10 +376,16 @@
     c.classList.add("bump");
   }
   function toast(m) {
+    var container = $("#toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      document.body.appendChild(container);
+    }
     var t = document.createElement("div");
     t.className = "toast";
     t.textContent = m;
-    document.body.appendChild(t);
+    container.appendChild(t);
     setTimeout(function () {
       t.remove();
     }, 1800);
@@ -445,7 +451,10 @@
     cart = updatedCart;
     renderCart();
   });
-  $("[data-proceed-checkout]").addEventListener("click", function () {
+  var proceedCheckout = $("[data-proceed-checkout]");
+  if (proceedCheckout) proceedCheckout.addEventListener("click", function (event) {
+    event.preventDefault();
+    event.stopPropagation();
     if (!cart.length) {
       toast("Add a product to your cart before checking out.");
       return;
@@ -458,7 +467,11 @@
       toast("Remove quote-only items from your cart before online checkout.");
       return;
     }
-    window.location.href = "./checkout.php";
+    if (window.CSSPCheckout && window.CSSPCheckout.open) {
+      window.CSSPCheckout.open();
+    } else {
+      toast("Checkout is unavailable. Please refresh and try again.");
+    }
   });
 
   /* ---- Product marquee ---- */

@@ -70,8 +70,14 @@
   }
   function nextId(arr, key) { return arr.reduce(function (m, r) { return Math.max(m, r[key]); }, 0) + 1; }
   function toast(m) {
+    var container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      document.body.appendChild(container);
+    }
     var t = document.createElement("div"); t.className = "toast"; t.textContent = m;
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
+    container.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
   }
   function userById(id) { return db.users.find(function (u) { return u.id === id; }); }
   function validEmail(v) { return /^\S+@\S+\.\S+$/.test(v); }
@@ -663,10 +669,11 @@
     save(); closeModal(); render();
   };
   function field(label, name, val, type, extra) {
-    return '<label class="field"><span>' + label + '</span><input name="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '" ' + (extra || "") + '><div class="err" data-err="' + name + '"></div></label>';
+    var required = name === "user_id" ? "" : "required";
+    return '<label class="field"><span>' + label + '</span><input name="' + name + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '" ' + required + ' ' + (name === "user_id" ? 'inputmode="numeric"' : "") + ' ' + (extra || "") + '><div class="err" data-err="' + name + '"></div></label>';
   }
   function select(label, name, val, opts) {
-    return '<label class="field"><span>' + label + '</span><select name="' + name + '">' + opts.map(function (o) {
+    return '<label class="field"><span>' + label + '</span><select name="' + name + '" required>' + opts.map(function (o) {
       return '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? " selected" : "") + '>' + o[1] + '</option>';
     }).join("") + '</select></label>';
   }

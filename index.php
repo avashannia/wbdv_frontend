@@ -444,7 +444,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 <option>Seafarer essentials</option>
             </select>
             <label>Quantity</label><input name="qty" type="number" min="1" required>
-            <div class="err"></div><label>Message</label><textarea name="msg" rows="3"></textarea><button
+            <div class="err"></div><label>Message</label><textarea name="msg" rows="3" maxlength="3000" required></textarea><button
                 class="pill">Send
                 request</button>
         </form>

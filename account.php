@@ -72,15 +72,15 @@ function ac_addr_form(string $p, array $a, array $err, ?int $id, string $csrf): 
         . '<input type="hidden" name="action" value="address_save">'
         . ($id !== null ? '<input type="hidden" name="address_id" value="' . (int) $id . '">' : '')
         . '<div class="ac-grid">'
-        . ac_f('Label (Home, Office, Warehouse…)', $p . '-label', 'label', $v('label'), ['error' => $e('label'), 'attrs' => ['maxlength' => 30, 'placeholder' => 'Office']])
-        . ac_f('Recipient', $p . '-recipient', 'recipient', $v('recipient'), ['error' => $e('recipient'), 'attrs' => ['maxlength' => 80, 'autocomplete' => 'name']])
-        . ac_f('Phone', $p . '-phone', 'phone', $v('phone'), ['error' => $e('phone'), 'type' => 'tel', 'attrs' => ['maxlength' => 20, 'autocomplete' => 'tel']])
-        . ac_f('Address line 1', $p . '-line1', 'line1', $v('line1'), ['error' => $e('line1'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line1']])
+        . ac_f('Label (Home, Office, Warehouse…)', $p . '-label', 'label', $v('label'), ['error' => $e('label'), 'attrs' => ['maxlength' => 30, 'placeholder' => 'Office', 'required' => 'required']])
+        . ac_f('Recipient', $p . '-recipient', 'recipient', $v('recipient'), ['error' => $e('recipient'), 'attrs' => ['maxlength' => 80, 'autocomplete' => 'name', 'required' => 'required']])
+        . ac_f('Phone', $p . '-phone', 'phone', $v('phone'), ['error' => $e('phone'), 'type' => 'tel', 'attrs' => ['maxlength' => 16, 'autocomplete' => 'tel', 'required' => 'required']])
+        . ac_f('Address line 1', $p . '-line1', 'line1', $v('line1'), ['error' => $e('line1'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line1', 'required' => 'required']])
         . ac_f('Address line 2 (optional)', $p . '-line2', 'line2', $v('line2'), ['error' => $e('line2'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line2']])
-        . ac_f('City / Municipality', $p . '-city', 'city', $v('city'), ['error' => $e('city'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level2']])
-        . ac_f('Province', $p . '-province', 'province', $v('province'), ['error' => $e('province'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level1']])
-        . ac_f('Postal code', $p . '-postal', 'postal', $v('postal'), ['error' => $e('postal'), 'attrs' => ['maxlength' => 12, 'inputmode' => 'numeric', 'pattern' => '[0-9]{3,12}', 'autocomplete' => 'postal-code']])
-        . ac_f('Country', $p . '-country', 'country', $v('country') !== '' ? $v('country') : 'Philippines', ['error' => $e('country'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'country-name']])
+        . ac_f('City / Municipality', $p . '-city', 'city', $v('city'), ['error' => $e('city'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level2', 'required' => 'required']])
+        . ac_f('Province', $p . '-province', 'province', $v('province'), ['error' => $e('province'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level1', 'required' => 'required']])
+        . ac_f('Postal code', $p . '-postal', 'postal', $v('postal'), ['error' => $e('postal'), 'attrs' => ['maxlength' => 12, 'inputmode' => 'numeric', 'pattern' => '[0-9]{3,12}', 'autocomplete' => 'postal-code', 'required' => 'required']])
+        . ac_f('Country', $p . '-country', 'country', $v('country') !== '' ? $v('country') : 'Philippines', ['error' => $e('country'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'country-name', 'required' => 'required']])
         . '</div>'
         . '<label class="ac-check"><input type="checkbox" name="is_default" value="1"' . (!empty($a['is_default']) ? ' checked' : '') . '> <span>Use as my default delivery address</span></label>'
         . '<div class="ac-actions"><button class="pill" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save address</button></div>'

@@ -11,8 +11,8 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-       <link rel="stylesheet" href="./css files/style.css?v=8">
-        <link rel="stylesheet" href="./css files/contactus_style.css?v=99">
+       <link rel="stylesheet" href="./css files/style.css?v=9">
+        <link rel="stylesheet" href="./css files/contactus_style.css?v=100">
 
 
         
@@ -321,7 +321,7 @@
                     <option>Seafarer essentials</option>
                 </select>
                 <label>Quantity</label><input name="qty" type="number" min="1" required>
-                <div class="err"></div><label>Message</label><textarea name="msg" rows="3"></textarea><button class="pill">Send request</button>
+                <div class="err"></div><label>Message</label><textarea name="msg" rows="3" maxlength="3000" required></textarea><button class="pill">Send request</button>
             </form>
         </div>
 
@@ -467,9 +467,9 @@
 
         <div id="toastContainer"></div>
 
-        <script src="./js files/input-guards.js"></script>
-        <script src="./js files/script.js?v=8"></script>
+        <script src="./js files/input-guards.js?v=2"></script>
+        <script src="./js files/script.js?v=10"></script>
         <script src="./js files/aboutus_script.js"></script>
-        <script src="./js files/contactus_script.js?v=2"></script>
+        <script src="./js files/contactus_script.js?v=3"></script>
     </body>
 </html>

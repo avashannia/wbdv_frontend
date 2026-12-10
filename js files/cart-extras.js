@@ -8,11 +8,17 @@
   if (!S) return;
 
   function toast(m) {
+    var container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      document.body.appendChild(container);
+    }
     var t = document.createElement("div");
     t.className = "toast";
     t.setAttribute("role", "status");
     t.textContent = m;
-    document.body.appendChild(t);
+    container.appendChild(t);
     setTimeout(function () {
       t.remove();
     }, 2400);

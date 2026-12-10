@@ -30,7 +30,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
   <script src="./js files/site_state.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="./css files/dashboard.css?v=4">
+  <link rel="stylesheet" href="./css files/dashboard.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -194,7 +194,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
 </div>
 
 <div class="scrim" id="scrim"></div>
-<script src="./js files/input-guards.js"></script>
-<script src="./js files/dashboard.js?v=5"></script>
+<script src="./js files/input-guards.js?v=2"></script>
+<script src="./js files/dashboard.js?v=6"></script>
 </body>
 </html>

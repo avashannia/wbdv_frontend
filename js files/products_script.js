@@ -603,6 +603,10 @@
         window.CSSPCheckout.open();
         return;
       }
+      if (sessionUser && (authMode === "login" || new URLSearchParams(window.location.search).get("next") === "account.php")) {
+        window.location.replace("./account.php");
+        return;
+      }
       if (authMode === "login" || (authMode === "checkout" && !sessionUser) || (authMode === "required" && !sessionUser)) {
         $("#accountMessage").textContent =
           authMode === "required"
@@ -979,6 +983,10 @@
       if (authMode === "checkout" && window.CSSPCheckout) {
         closeOverlays();
         window.CSSPCheckout.open();
+        return;
+      }
+      if (authMode === "login" || new URLSearchParams(window.location.search).get("next") === "account.php") {
+        window.location.replace("./account.php");
         return;
       }
       if (authMode === "required") {

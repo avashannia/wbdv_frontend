@@ -84,7 +84,7 @@
     toastContainer.replaceChildren();
 
     var toast = document.createElement("div");
-    toast.className = isError ? "cu-toast" : "cu-toast is-success";
+    toast.className = "toast";
     toast.setAttribute("role", "status");
 
     var icon = document.createElement("i");
