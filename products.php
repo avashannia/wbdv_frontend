@@ -694,7 +694,7 @@
                 </button>
 
                 <h3>Search products</h3>
-                <input id="q" placeholder="Coverall, boots, helmet..." autocomplete="off">
+                <input id="q" placeholder="Coveralls, chef wear, jackets, safety shoes..." autocomplete="off">
                 <div class="sr" id="sr"></div>
             </div>
         </div>
@@ -799,7 +799,7 @@
 
         <div id="toastContainer"></div>
 
-        <script src="js files/products_script.js?v=15"></script>
+        <script src="js files/products_script.js?v=16"></script>
         <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
         <script src="<?= cssp_asset('./js files/cart-extras.js') ?>"></script>
     </body>

@@ -26,9 +26,10 @@ function cssp_order_size($type, $size)
     return isset($uniformSizes[$size]) ? $uniformSizes[$size] : null;
 }
 
-function cssp_admin_orders($connection)
+function cssp_orders_for_account($connection, $userId = null)
 {
-    $statement = $connection->query(
+    $userFilter = $userId === null ? '' : 'WHERE o.user_id = :user_id';
+    $sql =
         'SELECT o.id, o.order_no, o.status, o.currency, o.subtotal, o.shipping_fee, o.total,
                 o.contact_name, o.contact_email, o.contact_phone, o.shipping_address, o.notes,
                 o.created_at, u.full_name AS account_name,
@@ -36,9 +37,11 @@ function cssp_admin_orders($connection)
          FROM orders o
          LEFT JOIN users u ON u.id = o.user_id
          LEFT JOIN order_items oi ON oi.order_id = o.id
+         ' . $userFilter . '
          ORDER BY o.created_at DESC, o.id DESC
-         LIMIT 200'
-    );
+         LIMIT 200';
+    $statement = $connection->prepare($sql);
+    $statement->execute($userId === null ? array() : array('user_id' => (int) $userId));
 
     $orders = array();
     while ($row = $statement->fetch()) {
@@ -83,10 +86,13 @@ try {
 
     $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
     if ($method === 'GET') {
-        if (!in_array($user['role'], array('owner', 'admin'), true)) {
-            cssp_json_response(403, array('error' => 'Administrator access is required.'));
-        }
-        cssp_json_response(200, array('orders' => cssp_admin_orders($connection)));
+        $isAdmin = in_array($user['role'], array('owner', 'admin'), true);
+        $ownOrders = isset($_GET['scope']) && $_GET['scope'] === 'mine';
+        $orders = cssp_orders_for_account(
+            $connection,
+            $isAdmin && !$ownOrders ? null : (int) $user['id']
+        );
+        cssp_json_response(200, array('orders' => $orders));
     }
 
     if ($method !== 'POST') {

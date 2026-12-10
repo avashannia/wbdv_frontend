@@ -22,71 +22,63 @@
       },
     };
 
-  /* ---- Catalog data: [category, name, PHP price, icon, badge]. 6 are previewed, all are searchable ---- */
+  /* Home-page orderable catalog mirrors the seeded products table in wbdv_dashboard.sql. */
   var CAT = {
     U: "Coveralls & Uniforms",
     K: "Chef & Kitchen",
     J: "Jackets & Rainwear",
     F: "Safety Footwear",
-    H: "Head, Eye & Ear PPE",
-    B: "Gloves & Body PPE",
-    S: "Seafarer Essentials",
   };
   var P = [
-    ["U", "Coveralls (Royal Blue)", 1000, "user-shield", "Bestseller"],
-    ["U", "Coveralls (Orange)", 1000, "user-shield"],
-    ["U", "Coveralls (Khaki)", 1000, "user-shield"],
-    ["U", "Coveralls (Navy)", 1000, "user-shield"],
-    ["U", "Coveralls (Grey)", 1000, "user-shield"],
-    ["U", "Coveralls (White)", 1050, "user-shield"],
-    ["K", "Chef Polo Long Sleeve", 800, "utensils", "New"],
-    ["K", "Chef Polo Short Sleeve", 750, "utensils"],
-    ["K", "Chef Pants (Checkered)", 700, "utensils"],
-    ["K", "Kitchen Pants (Black)", 700, "utensils"],
-    ["K", "Bib Apron", 350, "utensils"],
-    ["K", "Chef Cap", 180, "utensils"],
-    ["J", "Winter Jacket", 1500, "wind"],
-    ["J", "Ordinary Jacket", 1500, "wind"],
-    ["J", "Rain Jacket", 950, "cloud-showers-heavy"],
-    ["J", "Reflective Jacket", 1300, "wind"],
-    ["J", "Fleece Jacket", 1100, "wind"],
-    ["J", "Thermal Parka", 2200, "snowflake"],
-    ["F", "MG Safety BS-07 High Cut", 2100, "shoe-prints", "Bestseller"],
-    ["F", "MG Safety BS-08 Low Cut", 1900, "shoe-prints"],
-    ["F", "Rockwinner Safety Shoe", 2300, "shoe-prints"],
-    ["F", "PVC Rubber Boots", 850, "shoe-prints"],
-    ["F", "Steel-toe Rigger Boots", 2600, "shoe-prints"],
-    ["F", "Anti-slip Galley Shoes", 1450, "shoe-prints"],
-    ["F", "Safety Sandals", 1200, "shoe-prints"],
-    ["F", "Insulated Deck Boots", 2800, "shoe-prints"],
-    ["H", "Safety Helmet", 380, "helmet-safety", "New"],
-    ["H", "Hard Hat with Chin Strap", 450, "helmet-safety"],
-    ["H", "Welding Goggles", 260, "glasses"],
-    ["H", "Clear Safety Glasses", 150, "glasses"],
-    ["H", "Ear Muffs", 420, "headphones"],
-    ["H", "Ear Plugs (Box of 50)", 280, "headphones"],
-    ["H", "Face Shield", 320, "mask-face"],
-    ["H", "Dust Mask (Pack of 20)", 240, "mask-face"],
-    ["B", "Cotton Gloves (Dozen)", 300, "hand"],
-    ["B", "Leather Work Gloves", 280, "hand"],
-    ["B", "Rubber Gloves", 180, "hand"],
-    ["B", "Cut-resistant Gloves", 390, "hand"],
-    ["B", "Safety Harness", 1850, "link"],
-    ["B", "Reflective Vest", 220, "vest"],
-    ["B", "Life Jacket", 1600, "life-ring", "Bestseller"],
-    ["B", "Rain Suit Set", 1100, "cloud-showers-heavy"],
-    ["S", "Sailor Cap", 250, "anchor"],
-    ["S", "Epaulettes (Pair)", 200, "anchor"],
-    ["S", "Embroidered Name Tag", 90, "id-badge"],
-    ["S", "Embroidered Patch", 120, "anchor"],
-    ["S", "Cotton Socks (3 pairs)", 210, "socks"],
-    ["S", "Thermal Underwear Set", 650, "temperature-low"],
-    ["S", "Bath Towel", 320, "bath"],
-    ["S", "Duffel Bag", 900, "bag-shopping"],
+    ["U", "Coveralls (Royal Blue)", 1000, "user-shield", "Bestseller", "UNI-PR1"],
+    ["U", "Coveralls (Orange)", 1000, "user-shield", "New", "UNI-PR2"],
+    ["U", "Coveralls (Khaki)", 1000, "user-shield", "Sale", "UNI-PR3"],
+    ["K", "Chef's Polo Long Sleeve (Ver. 1)", 800, "utensils", "New", "UNI-PR4"],
+    ["K", "Chef's Polo Long Sleeve (Ver. 2)", 950, "utensils", "New", "UNI-PR5"],
+    ["K", "Kitchen Crew Polo", 800, "utensils", "Bestseller", "UNI-PR6"],
+    ["K", "Chef's Pants", 500, "utensils", "Sale", "UNI-PR7"],
+    ["K", "Kitchen Crew Checkered Pants", 500, "utensils", "Bestseller", "UNI-PR8"],
+    ["J", "Winter Jacket", 1500, "wind", "New", "UNI-PR9"],
+    ["J", "Ordinary Jacket", 1500, "wind", "New", "UNI-PR10"],
+    ["F", "MG Safety (High Cut)", 1500, "shoe-prints", "Bestseller", "SHO-PR1"],
+    ["F", "Rockwinner (Low Cut)", 1200, "shoe-prints", "New", "SHO-PR2"],
+    ["F", "MG Safety (Low Cut)", 1200, "shoe-prints", "Sale", "SHO-PR3"],
   ];
-  var SLIDES = [
-    0, 6, 12, 18, 26, 42, 2, 9, 15, 22, 30, 44,
-  ]; /* items shown in the marquee */
+  var SLIDES = P.map(function (_, index) { return index; });
+  var UNIFORM_SIZES = [
+      ["S", "Small"],
+      ["M", "Medium"],
+      ["L", "Large"],
+      ["XL", "X-Large"],
+      ["2XL", "XX-Large"],
+    ],
+    SHOE_SIZES = [
+      ["7", "PH 7 (EU 41 · 26.0 cm)"],
+      ["8", "PH 8 (EU 42 · 26.7 cm)"],
+      ["9", "PH 9 (EU 43 · 27.3 cm)"],
+      ["10", "PH 10 (EU 44 · 28.0 cm)"],
+      ["11", "PH 11 (EU 45 · 28.7 cm)"],
+    ];
+
+  function productSizes(product) {
+    return product[5].indexOf("SHO-") === 0 ? SHOE_SIZES : UNIFORM_SIZES;
+  }
+
+  function sizeSelect(product, index) {
+    return (
+      '<select class="product-size" aria-label="Choose size for ' +
+      product[1] +
+      '" data-size-choice="' +
+      index +
+      '"><option value="">Choose size</option>' +
+      productSizes(product)
+        .map(function (size) {
+          return '<option value="' + size[0] + '">' + size[1] + "</option>";
+        })
+        .join("") +
+      "</select>"
+    );
+  }
 
   /* ---- Theme (saved, respects system preference) ---- */
   function setTheme(t) {
@@ -253,7 +245,7 @@
     var p = P.find(function (x) {
       return x[1] === item.name;
     });
-    if (!src && p && p[5]) src = p[5];
+    if (!src && p && p[6]) src = p[6];
     return { src: src, icon: (p && p[3]) || "shirt" };
   }
   function renderCart() {
@@ -336,10 +328,18 @@
     );
     $("#cartTot").textContent = fmt(t);
   }
-  function add(i) {
+  function add(i, size) {
     var product = P[i];
+    var sku = product[5],
+      sizeChoice = productSizes(product).find(function (choice) {
+        return choice[0] === size;
+      });
+    if (!sizeChoice) {
+      toast("Choose a size before adding this product.");
+      return;
+    }
     var f = cart.find(function (c) {
-      return !c.sku && c.name === product[1];
+      return c.sku === sku && c.size === size;
     });
     if (f && f.quantity >= 999) {
       toast("A maximum of 999 units can be ordered per item.");
@@ -348,12 +348,12 @@
     if (f) f.quantity += 1;
     else {
       cart.push({
-        sku: "",
+        sku: sku,
         name: product[1],
         price: product[2],
         quantity: 1,
-        size: "",
-        sizeLabel: "",
+        size: size,
+        sizeLabel: sizeChoice[1],
       });
     }
     saveCart();
@@ -445,22 +445,24 @@
       toast("Remove quote-only items from your cart before online checkout.");
       return;
     }
-    window.location.href = "./products.php?checkout=1";
+    window.location.href = "./checkout.php";
   });
 
-  /* ---- Product marquee. For real photos, add a path as the 6th value of an item, e.g. "assets/p1.jpg" ---- */
+  /* ---- Product marquee ---- */
   var tiles = SLIDES.map(function (i) {
     var p = P[i];
     return (
       '<div class="mt" data-price="' +
       p[2] +
       '">' +
-      (p[5]
-        ? '<img src="' + p[5] + '" alt="' + p[1] + '" loading="lazy">'
+      (p[6]
+        ? '<img src="' + p[6] + '" alt="' + p[1] + '" loading="lazy">'
         : '<i class="fa-solid fa-' + p[3] + '"></i>') +
       '<div class="cap"><b>' +
       p[1] +
-      '</b><span class="price"></span><button class="pill" data-add="' +
+      '</b><span class="price"></span>' +
+      sizeSelect(p, i) +
+      '<button class="pill" data-add="' +
       i +
       '">Add to cart</button></div></div>'
     );
@@ -468,7 +470,11 @@
   $("#mrq").innerHTML = '<div class="trk">' + tiles + tiles + "</div>";
   $("#mrq").onclick = function (e) {
     var b = e.target.closest("[data-add]");
-    if (b) add(+b.dataset.add);
+    if (b) {
+      var index = Number(b.dataset.add),
+        choice = $('[data-size-choice="' + index + '"]', b.closest(".mt"));
+      add(index, choice && choice.value);
+    }
   };
 
   /* ---- Overlays: drawer, modals, search, Esc ---- */
@@ -546,7 +552,7 @@
     }
   });
 
-  /* ---- Live search over all 54 items ---- */
+  /* ---- Live search over the orderable catalog ---- */
   $("#q").oninput = function () {
     var v = this.value.toLowerCase().trim();
     $("#sr").innerHTML = v
@@ -557,7 +563,9 @@
                 p[1] +
                 "</b><span>" +
                 fmt(p[2]) +
-                '</span><button class="pill" data-add="' +
+                "</span>" +
+                sizeSelect(p, i) +
+                '<button class="pill" data-add="' +
                 i +
                 '">Add</button></div>'
             : "";
@@ -566,7 +574,11 @@
   };
   $("#sr").onclick = function (e) {
     var b = e.target.closest("[data-add]");
-    if (b) add(+b.dataset.add);
+    if (b) {
+      var index = Number(b.dataset.add),
+        choice = $('[data-size-choice="' + index + '"]', b.parentElement);
+      add(index, choice && choice.value);
+    }
   };
 
   /* ---- Forms with validation ---- */

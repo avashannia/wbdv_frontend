@@ -113,10 +113,9 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                                 the crew.</span></span></h1>
                     <p class="hi-sub">Quality garments, bulk orders and custom uniforms for crews, kitchens and teams.
                     </p>
-                    <div class="hi-cta">
-                        <a class="pill" href="./products.php">Order now</a>
-                        <a class="pill o" href="./aboutus.php">See how we work</a></div>
-                    </div>
+                    <div class="hi-cta"><a class="pill" href="#preview">Browse products</a><a class="pill o"
+                            href="#story">See how we work</a></div>
+                </div>
                 <div class="card-wrap">
                     <div class="card">
                         <div class="hero-media">
@@ -330,7 +329,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
             <h2 class="rv">Built for the job.</h2>
         </div>
         <div class="mrq" id="mrq" aria-label="Product preview slider"></div>
-        <div class="mrq-cta"><button class="pill" data-open="quote">Request the full catalog (54+ items)</button></div>
+        <div class="mrq-cta"><a class="pill" href="./products.php">View all products and sizes</a></div>
     </section>
 
     <section class="support" id="support">
@@ -452,7 +451,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
     <div class="ov sov" id="search">
         <div class="box"><button type="button" class="ib x" data-close aria-label="Close"><i
                     class="fa-solid fa-xmark"></i></button>
-            <h3>Search products</h3><input id="q" placeholder="Coverall, boots, helmet..." autocomplete="off">
+            <h3>Search products</h3><input id="q" placeholder="Coveralls, chef wear, jackets, safety shoes..." autocomplete="off">
             <div class="sr" id="sr"></div>
         </div>
     </div>

@@ -414,7 +414,7 @@
             <div id="cartList" aria-live="polite"></div>
             <div class="tot"><span>Total</span><span id="cartTot"></span></div>
             <p class="cart-rate-note">Currency conversions are indicative; CSSP will confirm final pricing and delivery costs.</p>
-            <button class="pill" type="button" data-checkout>Proceed to checkout</button>
+            <button class="pill" type="button" data-proceed-checkout>Proceed to checkout</button>
             <button class="pill o" type="button" data-open="quote">Request a Quote</button>
             <button class="pill o" type="button" data-cart-clear>Clear cart</button>
         </aside>
@@ -480,7 +480,7 @@
                 </button>
 
                 <h3>Search products</h3>
-                <input id="q" placeholder="Coverall, boots, helmet..." autocomplete="off">
+                <input id="q" placeholder="Coveralls, chef wear, jackets, safety shoes..." autocomplete="off">
                 <div class="sr" id="sr"></div>
             </div>
         </div>
@@ -586,7 +586,7 @@
         <div id="toastContainer"></div>
 
 
-        <script src="./js files/script.js"></script>
+        <script src="./js files/script.js?v=6"></script>
         <script src="./js files/aboutus_script.js"></script>
 
         
