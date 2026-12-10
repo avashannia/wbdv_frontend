@@ -3,7 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
         <title>CSSP Garments Trading</title>
+        <link rel="icon" href="./assets/logo.png" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <script src="./js files/site_state.js"></script>
@@ -92,7 +94,7 @@
 
         <header class="ab-hero" id="top">
             <div class="ab-hero-bg" aria-hidden="true">
-            <img class="slot" src="./assets/AboutUs/about-hero.jpg" alt="" data-slot="hero-photo-1">
+            <img class="slot" src="./assets/AboutUs/about-hero.JPG" alt="" data-slot="hero-photo-1">
             </div>
             <div class="ab-hero-copy">
             <div class="lbl ab-hero-kicker">[ Maritime Grade Equipment ]</div>
@@ -151,10 +153,10 @@
         <!-- SHOWCASE -->
         <section class="ab-showcase" id="manifesto">
             <div class="ab-showcase-slides" aria-hidden="true">
-                <img class="slot active" src="./assets/AboutUs/craft.jpg" alt="" data-slot="showcase-slide-1">
-                <img class="slot" src="./assets/AboutUs/safe.jpg" alt="" data-slot="showcase-slide-2">
-                <img class="slot" src="./assets/AboutUs/standard.jpg" alt="" data-slot="showcase-slide-3">
-                <img class="slot" src="./assets/AboutUs/pure.jpg" alt="" data-slot="showcase-slide-4">
+                <img class="slot active" src="./assets/AboutUs/craft.JPG" alt="" data-slot="showcase-slide-1">
+                <img class="slot" src="./assets/AboutUs/safe.JPG" alt="" data-slot="showcase-slide-2">
+                <img class="slot" src="./assets/AboutUs/standard.JPG" alt="" data-slot="showcase-slide-3">
+                <img class="slot" src="./assets/AboutUs/pure.JPG" alt="" data-slot="showcase-slide-4">
             </div>
 
             <div class="ab-showcase-copy">
@@ -208,16 +210,16 @@
                 <div class="ab-ppl-aes-reel" data-makers-slideshow aria-label="Makers photo slideshow">
                     <div class="ab-ppl-aes-slides">
                         <figure class="ab-ppl-aes-slide is-active" data-aes-caption="Pattern cutting and fabric layout">
-                            <img src="./assets/AboutUs/makers-pattern-cutting.jpg" alt="Pattern cutting and fabric layout by the makers team">
+                            <img src="./assets/AboutUs/makers-pattern-cutting.JPG" alt="Pattern cutting and fabric layout by the makers team">
                         </figure>
                         <figure class="ab-ppl-aes-slide" data-aes-caption="Sewing work in progress">
-                            <img src="./assets/AboutUs/makers-sewing.jpg" alt="Sewing work in progress at CSSP Garments Trading">
+                            <img src="./assets/AboutUs/makers-sewing.JPG" alt="Sewing work in progress at CSSP Garments Trading">
                         </figure>
                         <figure class="ab-ppl-aes-slide" data-aes-caption="Makers team working together">
-                            <img src="./assets/AboutUs/makers-teamwork.jpg" alt="Makers team working together on garments">
+                            <img src="./assets/AboutUs/makers-teamwork.JPG" alt="Makers team working together on garments">
                         </figure>
                         <figure class="ab-ppl-aes-slide" data-aes-caption="Stitching and seam finishing">
-                            <img src="./assets/AboutUs/makers-stitching.jpg" alt="Stitching and seam finishing by the makers team">
+                            <img src="./assets/AboutUs/makers-stitching.JPG" alt="Stitching and seam finishing by the makers team">
                         </figure>
                     </div>
 

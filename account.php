@@ -375,7 +375,10 @@ $logoutOk = !$who['demo'];
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <title>My account · CSSP Garments Trading</title>
+    
+    <title>CSSP Garments Trading</title>
+    <link rel="icon" href="./assets/logo.png" />
+
     <script>
         (function () {
             var r = document.documentElement;

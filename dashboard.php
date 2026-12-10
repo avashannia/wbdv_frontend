@@ -25,7 +25,10 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>People &amp; Access | CSSP Garments Trading</title>
+
+  <title>CSSP Garments Trading</title>
+  <link rel="icon" href="./assets/logo.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <script src="./js files/site_state.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">

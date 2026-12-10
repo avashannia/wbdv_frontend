@@ -639,3 +639,12 @@ body .drawer {
     bottom: 16px !important;
   }
 }
+
+/* NAV-MEGA MENU */
+.mega-feature-card img {
+    border-radius: 8px;
+    height: 108px;
+    object-fit: cover;
+    margin-bottom: 10px;
+    width: 100%;
+}
