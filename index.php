@@ -138,7 +138,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Comfortable cuts and sturdy fabric for long shifts on deck, in the kitchen or on site.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/Index/crew.jpg" alt="The CSSP crew at work" loading="lazy"
+                    <img src="assets/crew.jpg" alt="The CSSP crew at work" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The crew</span>
                     <span class="pil-num">01</span>
@@ -150,7 +150,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Seams are pull-tested and every batch is checked before it leaves our shop.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/Index/quality.jpg" alt="Quality inspection of a uniform" loading="lazy"
+                    <img src="assets/quality.jpg" alt="Quality inspection of a uniform" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The quality</span>
                     <span class="pil-num">02</span>
@@ -162,7 +162,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Fast replies, honest prices and on-time delivery, from the first quote to the reorder.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/Index/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
+                    <img src="assets/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The customer</span>
                     <span class="pil-num">03</span>
@@ -194,25 +194,24 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <div class="svc-num-in"><span>01</span><span>02</span><span>03</span><span>04</span></div>
                 </div>
                 <div class="svc-fig">
-                    <!-- drop your photos in assets/services/ (same file names) -->
                     <figure class="svc-img on" style="--a:140deg;margin:0">
                         <div class="ph"><i class="fa-solid fa-boxes-stacked"></i></div><img
-                            src="assets/services/bulk-trading.jpg" alt="Bulk trading" loading="lazy"
+                            src="assets/Index/bulk-trading.jpg" alt="Bulk trading" loading="lazy"
                             onerror="this.remove()">
                     </figure>
                     <figure class="svc-img" style="--a:200deg;margin:0">
                         <div class="ph"><i class="fa-solid fa-stamp"></i></div><img
-                            src="assets/services/custom-printing.jpg" alt="Custom printing" loading="lazy"
+                            src="assets/Index/custom-printing.jpg" alt="Custom printing" loading="lazy"
                             onerror="this.remove()">
                     </figure>
                     <figure class="svc-img" style="--a:110deg;margin:0">
                         <div class="ph"><i class="fa-solid fa-ruler"></i></div><img
-                            src="assets/services/sizing-fitting.jpg" alt="Sizing and fitting" loading="lazy"
+                            src="assets/Index/sizing-fitting.jpg" alt="Sizing and fitting" loading="lazy"
                             onerror="this.remove()">
                     </figure>
                     <figure class="svc-img" style="--a:170deg;margin:0">
                         <div class="ph"><i class="fa-solid fa-truck-fast"></i></div><img
-                            src="assets/services/delivery-restock.jpg" alt="Delivery and restock" loading="lazy"
+                            src="assets/Index/delivery-restock.jpg" alt="Delivery and restock" loading="lazy"
                             onerror="this.remove()">
                     </figure>
                 </div>
