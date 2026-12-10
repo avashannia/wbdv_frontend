@@ -47,8 +47,8 @@
   --hero-shadow: 0 0 18px rgba(235, 230, 213, 0.35);
   --sh: 0 14px 40px rgba(0, 0, 0, 0.6);
   --lbl: #7fdcab;
-  --wash1: color-mix(in srgb, var(--ph1) 75%, transparent);
-  --wash2: color-mix(in srgb, var(--lime) 9%, transparent);
+  --wash1: color-mix(in srgb, var(--ph1) 26%, transparent);
+  --wash2: transparent;
   --t1: color-mix(in srgb, var(--ph1) 62%, var(--bg));
   --t2: color-mix(
     in srgb,
@@ -2507,19 +2507,14 @@ footer {
   --pt: #0f3d2c;
 }
 
-/* ===== DARK THEME: livelier green backgrounds =====
-   Only backgrounds change here. Text, buttons, icons and accents stay as they were.
-   Each section gets its own soft green glow (full width, fading at the edges). */
-:root[data-theme="dark"] section:not(.intro),
-:root[data-theme="dark"] .fill {
+/* ===== DARK THEME: calm, natural green backgrounds =====
+   Soft tonal bands only, no glowing circles. Text, buttons, icons and accents are unchanged. */
+:root[data-theme="dark"] section:not(.intro) {
   position: relative;
 }
 :root[data-theme="dark"] #services::before,
-:root[data-theme="dark"] #craft::before,
 :root[data-theme="dark"] #preview::before,
-:root[data-theme="dark"] .support::before,
-:root[data-theme="dark"] #contact::before,
-:root[data-theme="dark"] .fill::before {
+:root[data-theme="dark"] .support::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2531,67 +2526,28 @@ footer {
   pointer-events: none;
 }
 :root[data-theme="dark"] .intro {
-  background:
-    radial-gradient(60% 45% at 88% 8%, rgba(47, 96, 68, 0.7), transparent 72%),
-    radial-gradient(
-      50% 40% at 4% 85%,
-      rgba(212, 240, 78, 0.07),
-      transparent 70%
-    ),
-    linear-gradient(180deg, #153a28, var(--bg) 70%);
-}
-:root[data-theme="dark"] .fill::before {
-  background: radial-gradient(
-    50% 42% at 50% 34%,
-    rgba(47, 96, 68, 0.6),
-    transparent 75%
-  );
+  background: linear-gradient(180deg, #123022, var(--bg) 75%);
 }
 :root[data-theme="dark"] #services::before {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(46, 83, 64, 0.7) 14%,
-    rgba(36, 74, 54, 0.8) 52%,
-    rgba(46, 83, 64, 0.7) 88%,
+    rgba(46, 83, 64, 0.38) 18%,
+    rgba(46, 83, 64, 0.38) 82%,
     transparent
   );
-}
-:root[data-theme="dark"] #craft::before {
-  background:
-    radial-gradient(
-      60% 50% at 10% 28%,
-      rgba(47, 96, 68, 0.75),
-      transparent 70%
-    ),
-    radial-gradient(
-      45% 40% at 94% 80%,
-      rgba(212, 240, 78, 0.09),
-      transparent 70%
-    );
 }
 :root[data-theme="dark"] #preview::before {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(47, 96, 68, 0.55) 22%,
-    rgba(47, 96, 68, 0.55) 78%,
+    rgba(46, 83, 64, 0.28) 25%,
+    rgba(46, 83, 64, 0.28) 75%,
     transparent
   );
 }
 :root[data-theme="dark"] .support::before {
-  background: radial-gradient(
-    70% 60% at 50% 0%,
-    rgba(46, 83, 64, 0.85),
-    transparent 75%
-  );
-}
-:root[data-theme="dark"] #contact::before {
-  background: radial-gradient(
-    60% 60% at 50% 100%,
-    rgba(212, 240, 78, 0.08),
-    transparent 70%
-  );
+  background: linear-gradient(180deg, transparent, rgba(46, 83, 64, 0.3) 30%);
 }
 :root[data-theme="dark"] .cta-box {
   background: linear-gradient(
@@ -2599,6 +2555,12 @@ footer {
     var(--ph1),
     color-mix(in srgb, var(--ph1) 35%, var(--fill))
   );
+}
+/* the two soft circles inside the call-to-action box: much fainter and still */
+:root[data-theme="dark"] .cta-box::before,
+:root[data-theme="dark"] .cta-box::after {
+  opacity: 0.22;
+  animation: none;
 }
 
 /* ===== LINE-BORDER CARDS =====
@@ -2664,6 +2626,57 @@ a.hi-hello .hi-go {
 a.hi-hello:hover .hi-go {
   transform: translateX(3px);
 }
+
+/* "Four checks. Zero shortcuts." heading scrolls away normally, so it never sits on top of the cards.
+   The cards now stack right under the navigation bar. (Wide screens only: small screens already
+   show the cards as a normal list.) */
+.craft-head {
+  position: static;
+  z-index: auto;
+  background: none;
+}
+@media (min-width: 992px) {
+  .sk {
+    top: calc(104px + var(--n) * 18px);
+  }
+}
+
+/* Image slider: on big screens show one or two more cards so there is less empty space at the sides.
+   Small screens keep the original width. */
+@media (min-width: 1280px) {
+  .mrq {
+    width: min(1428px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
+  }
+}
+@media (min-width: 1600px) {
+  .mrq {
+    width: min(1676px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
+  }
+}
+@media (min-width: 1900px) {
+  .mrq {
+    width: min(1924px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
+  }
+}
+
+/* Footer: no social column. Brand on the left, the two link columns together on the right,
+   and the line above the copyright runs the full width of the screen. */
+footer {
+  --fp: clamp(18px, 5vw, 60px);
+}
+.legal {
+  max-width: none;
+  margin: clamp(40px, 5vw, 72px) calc(-1 * var(--fp)) 0;
+  padding-inline: max(var(--fp), calc((100% + 2 * var(--fp) - 1280px) / 2));
+}
+@media (min-width: 992px) {
+  .fgrid {
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    column-gap: clamp(48px, 7vw, 120px);
+  }
+}
+
 /* cart-extras.css: compact cart sidebar + recommendations + vouchers.
    Loads after style.css. Uses the site's colour tokens, so light and dark mode both work. */
 
