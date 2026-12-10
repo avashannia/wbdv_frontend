@@ -13,9 +13,9 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        <link rel="stylesheet" href="./css files/style.css">
+        <link rel="stylesheet" href="./css files/style.css?v=9">
         <link rel="stylesheet" href="./css files/about_style.css">
-        
+        <link rel="stylesheet" href="./css files/checkout-modal.css?v=1">
 
         <!-- ===== FontAwesome for icons ===== -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -67,7 +67,7 @@
                         </div>
                     </div>
                 </li>
-                <li class="only-m"><button class="ddb" data-open="account"><span><i class="fa-solid fa-circle-user"></i>&nbsp; Account</span></button></li>
+                <li class="only-m"><a class="ddb" href="./account.php"><span><i class="fa-solid fa-circle-user"></i>&nbsp; Account</span></a></li>
                 <li class="only-m"><button class="ddb" data-open="search"><span><i class="fa-solid fa-magnifying-glass"></i>&nbsp; Search</span></button></li>
             </ul>
             <div class="ctl">
@@ -84,7 +84,7 @@
                 </div>
                 <button class="ib" id="cartBtn" aria-label="Open cart"><i class="fa-solid fa-cart-shopping"></i><span class="badge-c" id="cartCount">0</span></button>
                 <button class="ib" id="searchBtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-                <button class="ib" id="acct" data-open="account" aria-label="Account"><i class="fa-solid fa-circle-user"></i></button>
+                <a class="ib" id="acct" href="./account.php" aria-label="Account"><i class="fa-solid fa-circle-user"></i></a>
                 <button class="ib" id="tg" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
                 <button class="pill" data-open="quote">Get a Quote</button>
                 <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
@@ -440,7 +440,7 @@
                     <option>Seafarer essentials</option>
                 </select>
                 <label>Quantity</label><input name="qty" type="number" min="1" required>
-                <div class="err"></div><label>Message</label><textarea name="msg" rows="3"></textarea><button class="pill">Send request</button>
+                <div class="err"></div><label>Message</label><textarea name="msg" rows="3" maxlength="3000" required></textarea><button class="pill">Send request</button>
             </form>
         </div>
 
@@ -587,8 +587,13 @@
         <div id="toastContainer"></div>
 
 
-        <script src="./js files/script.js?v=7"></script>
+        <script src="./js files/input-guards.js?v=2"></script>
+        <script src="./js files/script.js?v=10"></script>
         <script src="./js files/aboutus_script.js"></script>
+        <script src="./js files/shop-core.js"></script>
+        <script src="./js files/cart-extras.js?v=3"></script>
+        <script src="./js files/receipt.js"></script>
+        <script src="./js files/checkout-modal.js"></script>
 
         
     </body>

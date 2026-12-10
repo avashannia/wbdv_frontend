@@ -1,19 +1,24 @@
 /* cart-extras.js
    Load AFTER shop-core.js and the page's own script (script.js / products_script.js).
-   1) "Proceed to checkout" (and old ?checkout=1 links) go to the server-backed checkout.
+   1) "Proceed to checkout" opens the shared multi-step modal.
    2) Adds a compact Recommendations strip + Vouchers + discount totals inside the cart sidebar. */
 (function () {
   "use strict";
   var S = window.CSSPShop;
   if (!S) return;
-  var CHECKOUT = "./checkout.php";
 
   function toast(m) {
+    var container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      document.body.appendChild(container);
+    }
     var t = document.createElement("div");
     t.className = "toast";
     t.setAttribute("role", "status");
     t.textContent = m;
-    document.body.appendChild(t);
+    container.appendChild(t);
     setTimeout(function () {
       t.remove();
     }, 2400);
@@ -30,12 +35,6 @@
     return "";
   }
 
-  /* old links like products.php?checkout=1 */
-  if (/(^|[?&])checkout=1(&|$)/.test(location.search)) {
-    location.replace(CHECKOUT);
-    return;
-  }
-
   /* Capture phase on document: runs before the page's own checkout handlers, which we replace */
   document.addEventListener(
     "click",
@@ -48,8 +47,11 @@
       e.stopImmediatePropagation();
       var msg = blocked();
       if (msg) return toast(msg);
-      window.location.href =
-        CHECKOUT; /* cart + voucher live in localStorage, so they come along */
+      if (window.CSSPCheckout && window.CSSPCheckout.open) {
+        window.CSSPCheckout.open();
+      } else {
+        toast("Checkout is still loading. Please try again.");
+      }
     },
     true,
   );
@@ -127,19 +129,38 @@
           price: Number(c.dataset.price),
           type: c.dataset.type || "",
           img: c.dataset.front || "",
+          stock_qty: c.dataset.stock === undefined ? null : Number(c.dataset.stock),
         };
       })
       .filter(function (p) {
         return p.sku && p.name && isFinite(p.price) && p.price >= 0;
       });
   }
+  function withStock(items) {
+    return fetch("./api/catalog.php", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    }).then(function (response) {
+      if (!response.ok) throw new Error("Stock information unavailable.");
+      return response.json();
+    }).then(function (result) {
+      var stock = {};
+      (result.products || []).forEach(function (product) { stock[product.sku] = Number(product.stock_qty); });
+      return items.map(function (item) {
+        item.stock_qty = Object.prototype.hasOwnProperty.call(stock, item.sku) ? stock[item.sku] : 0;
+        return item;
+      });
+    }).catch(function () {
+      return items.map(function (item) { item.stock_qty = 0; return item; });
+    });
+  }
   function loadCatalog() {
     var here = readCards(document);
-    if (here.length) return Promise.resolve(here);
+    if (here.length) return withStock(here);
     try {
       var c = JSON.parse(localStorage.getItem(recoKey) || "null");
       if (c && Date.now() - c.t < 6 * 3600e3 && c.items && c.items.length)
-        return Promise.resolve(c.items);
+        return withStock(c.items);
     } catch (e) {}
     /* the product list lives on products.php: read its cards (same site, no extra backend) */
     return fetch("./products.php", { credentials: "same-origin" })
@@ -150,13 +171,12 @@
         var items = readCards(
           new DOMParser().parseFromString(html, "text/html"),
         );
-        try {
-          localStorage.setItem(
-            recoKey,
-            JSON.stringify({ t: Date.now(), items: items }),
-          );
-        } catch (e) {}
-        return items;
+        return withStock(items).then(function (stocked) {
+          try {
+            localStorage.setItem(recoKey, JSON.stringify({ t: Date.now(), items: stocked }));
+          } catch (e) {}
+          return stocked;
+        });
       })
       .catch(function () {
         return [];
@@ -178,7 +198,7 @@
     /* suggest things from OTHER categories first (e.g. boots with a coverall) */
     var picks = catalog
       .filter(function (p) {
-        return !skus[p.sku];
+        return !skus[p.sku] && Number(p.stock_qty) > 0;
       })
       .sort(function (a, b) {
         return (types[a.type] ? 1 : 0) - (types[b.type] ? 1 : 0);
@@ -229,6 +249,10 @@
   }
 
   function addItem(p, size) {
+    if (!Number(p.stock_qty)) {
+      toast("This product is out of stock.");
+      return false;
+    }
     var label = (sizesFor(p.sku).filter(function (s) {
       return s[0] === size;
     })[0] || [size, size])[1];
@@ -290,6 +314,15 @@
     });
   S.on(function () {
     renderSum();
+  });
+  document.addEventListener("cssp:stock-updated", function (event) {
+    var stock = event.detail || {};
+    catalog.forEach(function (product) {
+      product.stock_qty = Object.prototype.hasOwnProperty.call(stock, product.sku)
+        ? Number(stock[product.sku])
+        : 0;
+    });
+    renderReco();
   });
 
   var loaded = false;

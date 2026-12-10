@@ -436,6 +436,10 @@ body .ov {
 body .toast {
     z-index: 400;
 }
+body .product-card .add-to-cart-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
 
 .hero-product {
     padding-top: clamp(120px, 16vw, 180px);

@@ -13,8 +13,9 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        <link rel="stylesheet" href="./css files/products_style.css?v=13">
-        <link rel="stylesheet" href="./css files/style.css?v=6">
+        <link rel="stylesheet" href="./css files/products_style.css?v=14">
+        <link rel="stylesheet" href="./css files/style.css?v=8">
+        <link rel="stylesheet" href="./css files/checkout-modal.css?v=1">
 
         <!-- ===== FontAwesome for icons ===== -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -68,7 +69,7 @@
                             </div>
                         </div>
                     </li>
-                    <li class="only-m"><button class="ddb" data-open="account"><span><i class="fa-solid fa-circle-user"></i>&nbsp; Account</span></button></li>
+                    <li class="only-m"><a class="ddb" href="./account.php"><span><i class="fa-solid fa-circle-user"></i>&nbsp; Account</span></a></li>
                     <li class="only-m"><button class="ddb" data-open="search"><span><i class="fa-solid fa-magnifying-glass"></i>&nbsp; Search</span></button></li>
                 </ul>
                 <div class="ctl">
@@ -85,7 +86,7 @@
                     </div>
                     <button class="ib" id="cartBtn" aria-label="Open cart"><i class="fa-solid fa-cart-shopping"></i><span class="badge-c" id="cartCount">0</span></button>
                     <button class="ib" id="searchBtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-                    <button class="ib" id="acct" data-open="account" aria-label="Account"><i class="fa-solid fa-circle-user"></i></button>
+                    <a class="ib" id="acct" href="./account.php" aria-label="Account"><i class="fa-solid fa-circle-user"></i></a>
                     <button class="ib" id="tg" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
                     <button class="pill" data-open="quote">Get a Quote</button>
                     <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
@@ -653,7 +654,7 @@
                     <option>Seafarer essentials</option>
                 </select>
                 <label>Quantity</label><input name="qty" type="number" min="1" required>
-                <div class="err"></div><label>Message</label><textarea name="msg" rows="3"></textarea><button class="pill">Send request</button>
+                <div class="err"></div><label>Message</label><textarea name="msg" rows="3" maxlength="3000" required></textarea><button class="pill">Send request</button>
             </form>
         </div>
 
@@ -761,46 +762,87 @@
         </div>
 
         <div class="ov" id="checkout">
-            <form class="box checkout-form" id="checkoutForm" novalidate>
+            <form class="box checkout-form cssp-checkout" id="checkoutForm" novalidate>
                 <button type="button" class="ib x" data-close aria-label="Close checkout">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
                 <span class="drawer-kicker">SECURE CHECKOUT</span>
-                <h3>Delivery details</h3>
-                <p class="checkout-account" id="checkoutAccount"></p>
-                <label for="checkoutPhone">Phone number</label>
-                <input id="checkoutPhone" name="phone" type="tel" autocomplete="tel" required>
-                <div class="err"></div>
-                <label for="checkoutAddress">Street address</label>
-                <textarea id="checkoutAddress" name="address" rows="3" autocomplete="street-address" required></textarea>
-                <div class="err"></div>
-                <div class="checkout-location-row">
-                    <div>
-                        <label for="checkoutCity">City / municipality</label>
-                        <input id="checkoutCity" name="city" autocomplete="address-level2" required>
-                        <div class="err"></div>
+                <h3 id="checkoutTitle">Sign in to continue</h3>
+                <p class="checkout-progress" id="checkoutProgress" aria-live="polite"></p>
+                <div class="checkout-step" data-checkout-step="1">
+                    <p class="checkout-account" id="checkoutAccount">Sign in or create an account before placing an order.</p>
+                    <div class="checkout-auth-tabs">
+                        <button type="button" class="is-active" data-auth-mode="login">Log in</button>
+                        <button type="button" data-auth-mode="register">Create account</button>
                     </div>
-                    <div>
-                        <label for="checkoutPostal">Postal code</label>
-                        <input id="checkoutPostal" name="postal_code" autocomplete="postal-code" required>
-                        <div class="err"></div>
+                    <label class="checkout-register-field" hidden>Full name<input name="auth_name" autocomplete="name" maxlength="120"></label>
+                    <label>Email<input name="auth_email" type="email" autocomplete="email"></label>
+                    <label>Password<input name="auth_password" type="password" autocomplete="current-password"></label>
+                    <button class="pill" type="button" id="checkoutAuthSubmit">Log in</button>
+                    <p class="checkout-error" id="checkoutAuthError" aria-live="polite"></p>
+                </div>
+                <div class="checkout-step" data-checkout-step="2" hidden>
+                    <div class="checkout-fields">
+                        <label>Full name<input id="checkoutName" name="full_name" autocomplete="name" maxlength="120" required></label>
+                        <label>Email<input id="checkoutEmail" name="email" type="email" autocomplete="email" maxlength="190" required></label>
+                        <label>Phone<input id="checkoutPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
                     </div>
                 </div>
-                <label for="checkoutNotes">Order notes <span>(optional)</span></label>
-                <textarea id="checkoutNotes" name="notes" rows="2"></textarea>
-                <div class="checkout-summary">
-                    <span>Items subtotal</span><strong id="checkoutSubtotal"></strong>
-                    <small>Delivery cost will be confirmed by CSSP before fulfillment.</small>
+                <div class="checkout-step" data-checkout-step="3" hidden>
+                    <label>Country
+                        <select id="checkoutCountry" name="country" required>
+                            <option value="PH">Philippines (PHP)</option>
+                            <option value="US">United States (USD)</option>
+                            <option value="DE">Germany (EUR)</option><option value="FR">France (EUR)</option>
+                            <option value="ES">Spain (EUR)</option><option value="IT">Italy (EUR)</option>
+                            <option value="NL">Netherlands (EUR)</option><option value="BE">Belgium (EUR)</option>
+                            <option value="AT">Austria (EUR)</option><option value="PT">Portugal (EUR)</option>
+                            <option value="IE">Ireland (EUR)</option><option value="GR">Greece (EUR)</option>
+                        </select>
+                    </label>
+                    <div class="checkout-fields">
+                        <label>City / location<input id="checkoutCity" name="city" list="checkoutCityOptions" autocomplete="address-level2" maxlength="120" required><datalist id="checkoutCityOptions"></datalist></label>
+                        <label>Province / region<input id="checkoutProvince" name="province" autocomplete="address-level1" maxlength="120" required></label>
+                        <label>Postal code<input id="checkoutPostal" name="postal_code" inputmode="numeric" pattern="[0-9]{3,12}" maxlength="12" autocomplete="postal-code" required></label>
+                    </div>
+                    <label>Street address<textarea id="checkoutAddress" name="address" rows="3" autocomplete="street-address" maxlength="1200" required></textarea></label>
+                </div>
+                <div class="checkout-step" data-checkout-step="4" hidden>
+                    <p class="checkout-fee-note">Delivery is simulated, not a carrier quote; actual delivery fees may differ.</p>
+                    <p>Simulated delivery fee: <strong id="checkoutFee"></strong></p>
+                    <label>Payment method<select id="checkoutPayment" name="payment_method" required></select></label>
+                    <div class="checkout-card-fields" id="checkoutCardFields" hidden>
+                        <label>Card number<input id="checkoutCardNumber" name="card_number" inputmode="numeric" autocomplete="cc-number" maxlength="19"></label>
+                        <label>Expiry (MM/YY)<input id="checkoutCardExpiry" name="card_expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></label>
+                        <label>Security code (simulation only)<input id="checkoutCardCvv" name="card_cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="4"></label>
+                    </div>
+                    <p class="checkout-payment-note">No real payment is processed. Full card and security-code details are never saved.</p>
+                </div>
+                <div class="checkout-step" data-checkout-step="5" hidden>
+                    <div id="checkoutSummary" class="checkout-summary"></div>
+                    <label>Message / notes to owner<textarea id="checkoutNotes" name="notes" rows="3" maxlength="1000"></textarea></label>
+                    <p class="checkout-payment-note">Your note will be attached to the order and sent to the admin inbox.</p>
+                </div>
+                <div class="checkout-step" data-checkout-step="6" hidden>
+                    <div id="checkoutReceipt" class="checkout-receipt" aria-live="polite"></div>
+                    <button type="button" class="pill" id="downloadReceipt">Download PDF Receipt</button>
                 </div>
                 <div class="err checkout-error" id="checkoutError" aria-live="polite"></div>
-                <button class="pill" type="submit"><i class="fa-solid fa-lock"></i> Place order</button>
+                <div class="checkout-actions">
+                    <button class="pill o" type="button" id="checkoutBack" hidden>Back</button>
+                    <button class="pill" type="button" id="checkoutNext">Next</button>
+                    <button class="pill o" type="button" id="checkoutClose" data-close hidden>Close</button>
+                </div>
             </form>
         </div>
 
         <div id="toastContainer"></div>
 
-        <script src="js files/products_script.js?v=16"></script>
-        <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
-        <script src="<?= cssp_asset('./js files/cart-extras.js') ?>"></script>
+        <script src="./js files/input-guards.js?v=2"></script>
+        <script src="js files/products_script.js?v=18"></script>
+        <script src="./js files/shop-core.js"></script>
+        <script src="./js files/cart-extras.js?v=3"></script>
+        <script src="./js files/receipt.js"></script>
+        <script src="./js files/checkout-modal.js"></script>
     </body>
 </html>

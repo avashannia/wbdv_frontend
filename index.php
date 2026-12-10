@@ -25,6 +25,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="<?= cssp_asset('./css files/style.css') ?>">
+    <link rel="stylesheet" href="<?= cssp_asset('./css files/checkout-modal.css') ?>">
 </head>
 
 <body>
@@ -442,7 +443,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 <option>Seafarer essentials</option>
             </select>
             <label>Quantity</label><input name="qty" type="number" min="1" required>
-            <div class="err"></div><label>Message</label><textarea name="msg" rows="3"></textarea><button
+            <div class="err"></div><label>Message</label><textarea name="msg" rows="3" maxlength="3000" required></textarea><button
                 class="pill">Send
                 request</button>
         </form>
@@ -454,9 +455,12 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
             <div class="sr" id="sr"></div>
         </div>
     </div>
+    <script src="<?= cssp_asset('./js files/input-guards.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/script.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/cart-extras.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/receipt.js') ?>"></script>
+    <script src="<?= cssp_asset('./js files/checkout-modal.js') ?>"></script>
     <script>
         /* Greeting + account links, driven by the shop's own login API (the same one products.php uses).
            When logged in: show "Hello, Name!" and send the account icon to account.php, never to the login modal. */
@@ -487,6 +491,10 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 .then(function (r) { return r.json(); })
                 .then(function (d) {
                     authed = !!(d && d.authenticated);
+                    if (authed && d.user && (d.user.role === 'owner' || d.user.role === 'admin')) {
+                        window.location.replace('./dashboard.php');
+                        return;
+                    }
                     try { sessionStorage.setItem('cssp-authed', authed ? '1' : '0'); } catch (e) { }
                     if (authed && d.user && typeof window.CSSPHello === 'function') {
                         window.CSSPHello(String(d.user.full_name || d.user.name || d.user.email || '').trim());

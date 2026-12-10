@@ -33,7 +33,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
   <script src="./js files/site_state.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="./css files/dashboard.css?v=3">
+  <link rel="stylesheet" href="./css files/dashboard.css?v=5">
 </head>
 <body>
 <div class="app">
@@ -50,6 +50,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
       <button data-view="accounts"><em>02</em>User Accounts &amp; Logs</button>
       <button data-view="products"><em>03</em>Product Workspace</button>
       <button data-view="orders"><em>04</em>Orders</button>
+      <button data-view="inbox"><em>05</em>Messages &amp; Inbox</button>
     </nav>
     <div class="side-foot">
       <a href="./products.php"><i class="fa-solid fa-arrow-left"></i>Back to shop</a>
@@ -130,10 +131,18 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
         <div>
           <p class="eyebrow">Catalog</p>
           <h2>Product workspace</h2>
-          <p class="sub">Products, prices and stock will be managed here.</p>
+          <p class="sub">Update live quantities. Changes appear in the storefront catalog.</p>
         </div>
+        <button class="btn dark" id="refreshProducts" type="button"><i class="fa-solid fa-rotate"></i> Refresh products</button>
       </div>
-      <div class="card soon"><i class="fa-solid fa-shirt"></i><h3>Coming next</h3><p>This section is reserved for the product tables. We will connect it after the accounts side is done.</p></div>
+      <p class="orders-status" id="productsStatus" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table class="orders-table" id="productsTable">
+          <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Price (PHP)</th><th>Available stock</th><th>Update</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="empty" id="productsEmpty" hidden><i class="fa-regular fa-folder-open"></i><p>No products found.</p></div>
+      </div>
     </section>
 
     <!-- ORDERS -->
@@ -142,19 +151,33 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
         <div>
           <p class="eyebrow">Sales</p>
           <h2>Customer orders</h2>
-          <p class="sub">Orders placed by signed-in customers, including delivery details and selected sizes.</p>
+          <p class="sub">Review delivery details and update each order’s progress.</p>
         </div>
         <button class="btn dark" id="refreshOrders" type="button"><i class="fa-solid fa-rotate"></i> Refresh orders</button>
       </div>
       <p class="orders-status" id="ordersStatus" role="status" aria-live="polite"></p>
       <div class="table-wrap">
         <table class="orders-table" id="ordersTable">
-          <thead><tr><th>Order</th><th>Customer &amp; delivery</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+          <thead><tr><th>Order</th><th>Customer &amp; delivery</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th><th>Update</th></tr></thead>
           <tbody></tbody>
         </table>
         <div class="empty" id="ordersEmpty" hidden><i class="fa-regular fa-folder-open"></i><p>No customer orders yet.</p></div>
       </div>
-      <p class="note"><i class="fa-solid fa-circle-info"></i> Delivery charges are confirmed separately. Order status starts as pending.</p>
+      <p class="note"><i class="fa-solid fa-circle-info"></i> Orders are simulations; payments are not processed by a payment provider.</p>
+    </section>
+
+    <section class="view" id="v-inbox">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Customer care</p>
+          <h2>Messages &amp; Inbox</h2>
+          <p class="sub">Quote requests, concerns, checkout notes, ratings and customer replies.</p>
+        </div>
+        <button class="btn dark" id="refreshInbox" type="button"><i class="fa-solid fa-rotate"></i> Refresh inbox</button>
+      </div>
+      <p class="orders-status" id="inboxStatus" role="status" aria-live="polite"></p>
+      <div class="inbox-list" id="inboxList"></div>
+      <div class="empty" id="inboxEmpty" hidden><i class="fa-regular fa-envelope"></i><p>No messages yet.</p></div>
     </section>
   </div>
 </div>
@@ -174,6 +197,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
 </div>
 
 <div class="scrim" id="scrim"></div>
-<script src="./js files/dashboard.js?v=4"></script>
+<script src="./js files/input-guards.js?v=2"></script>
+<script src="./js files/dashboard.js?v=6"></script>
 </body>
 </html>

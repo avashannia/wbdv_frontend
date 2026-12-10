@@ -357,6 +357,7 @@ const CSSP_STEPS = [
     'placed' => 'Order placed',
     'confirmed' => 'Confirmed',
     'production' => 'In production',
+    'ready_to_ship' => 'Ready to Ship',
     'shipped' => 'Shipped',
     'delivered' => 'Delivered',
 ];
@@ -364,6 +365,7 @@ const CSSP_STATUS_LABEL = [
     'placed' => 'Order placed',
     'confirmed' => 'Confirmed',
     'production' => 'In production',
+    'ready_to_ship' => 'Ready to Ship',
     'shipped' => 'On the way',
     'delivered' => 'Delivered',
     'cancelled' => 'Cancelled',
@@ -426,6 +428,8 @@ function cssp_map_status(string $raw): string
         'preparing' => 'production',
         'packing' => 'production',
         'in progress' => 'production',
+        'ready_to_ship' => 'ready_to_ship',
+        'ready to ship' => 'ready_to_ship',
         'shipped' => 'shipped',
         'out_for_delivery' => 'shipped',
         'in_transit' => 'shipped',
@@ -501,7 +505,8 @@ function cssp_api_orders(): ?array
                 'price' => round((float) $pick($it, ['unit_price', 'price', 'unit'], 0) / $priceRate, 2),
             ];
         }
-        $cost = $pick($r, ['delivery_cost', 'shipping_cost', 'shipping', 'delivery_fee'], null);
+        $cost = $pick($r, ['delivery_cost', 'shipping_cost', 'shipping_fee', 'shipping', 'delivery_fee'], null);
+        $discount = (float) $pick($r, ['discount_amount', 'discount'], 0);
         $addr = trim(implode("\n", array_filter([
             (string) $pick($r, ['address', 'shipping_address'], ''),
             trim($pick($r, ['city'], '') . ' ' . $pick($r, ['postal_code', 'postal'], '')),
@@ -514,9 +519,10 @@ function cssp_api_orders(): ?array
             'status' => cssp_map_status((string) $pick($r, ['status', 'order_status'], 'placed')),
             'currency' => isset(CSSP_CURRENCIES[$currency]) ? $currency : 'PHP',
             'payment' => (string) $pick($r, ['payment_method', 'payment'], ''),
-            'shipping' => $cost === null ? 0.0 : (float) $cost,
+            'shipping' => $cost === null ? 0.0 : round((float) $cost / $priceRate, 2),
+            'discount' => round($discount / $priceRate, 2),
             'shipping_tbc' => $cost === null || (float) $cost <= 0,
-            'ship_name' => '',
+            'ship_name' => (string) $pick($r, ['contact_name'], ''),
             'ship_to' => $addr,
             'notes' => (string) $pick($r, ['notes', 'note'], ''),
             'courier' => (string) $pick($r, ['courier', 'carrier'], ''),

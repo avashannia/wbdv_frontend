@@ -10,6 +10,10 @@ if ($who === null) {
     header('Location: ' . CSSP_LOGIN_URL . $sep . 'next=account.php');
     exit;
 }
+if (in_array($who['role'] ?? '', ['owner', 'admin'], true)) {
+    header('Location: ./dashboard.php');
+    exit;
+}
 header('Cache-Control: no-store');
 
 if (empty($_SESSION['cssp_csrf'])) {
@@ -68,15 +72,15 @@ function ac_addr_form(string $p, array $a, array $err, ?int $id, string $csrf): 
         . '<input type="hidden" name="action" value="address_save">'
         . ($id !== null ? '<input type="hidden" name="address_id" value="' . (int) $id . '">' : '')
         . '<div class="ac-grid">'
-        . ac_f('Label (Home, Office, Warehouse…)', $p . '-label', 'label', $v('label'), ['error' => $e('label'), 'attrs' => ['maxlength' => 30, 'placeholder' => 'Office']])
-        . ac_f('Recipient', $p . '-recipient', 'recipient', $v('recipient'), ['error' => $e('recipient'), 'attrs' => ['maxlength' => 80, 'autocomplete' => 'name']])
-        . ac_f('Phone', $p . '-phone', 'phone', $v('phone'), ['error' => $e('phone'), 'type' => 'tel', 'attrs' => ['maxlength' => 20, 'autocomplete' => 'tel']])
-        . ac_f('Address line 1', $p . '-line1', 'line1', $v('line1'), ['error' => $e('line1'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line1']])
+        . ac_f('Label (Home, Office, Warehouse…)', $p . '-label', 'label', $v('label'), ['error' => $e('label'), 'attrs' => ['maxlength' => 30, 'placeholder' => 'Office', 'required' => 'required']])
+        . ac_f('Recipient', $p . '-recipient', 'recipient', $v('recipient'), ['error' => $e('recipient'), 'attrs' => ['maxlength' => 80, 'autocomplete' => 'name', 'required' => 'required']])
+        . ac_f('Phone', $p . '-phone', 'phone', $v('phone'), ['error' => $e('phone'), 'type' => 'tel', 'attrs' => ['maxlength' => 16, 'autocomplete' => 'tel', 'required' => 'required']])
+        . ac_f('Address line 1', $p . '-line1', 'line1', $v('line1'), ['error' => $e('line1'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line1', 'required' => 'required']])
         . ac_f('Address line 2 (optional)', $p . '-line2', 'line2', $v('line2'), ['error' => $e('line2'), 'wide' => true, 'attrs' => ['maxlength' => 120, 'autocomplete' => 'address-line2']])
-        . ac_f('City / Municipality', $p . '-city', 'city', $v('city'), ['error' => $e('city'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level2']])
-        . ac_f('Province', $p . '-province', 'province', $v('province'), ['error' => $e('province'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level1']])
-        . ac_f('Postal code', $p . '-postal', 'postal', $v('postal'), ['error' => $e('postal'), 'attrs' => ['maxlength' => 12, 'autocomplete' => 'postal-code']])
-        . ac_f('Country', $p . '-country', 'country', $v('country') !== '' ? $v('country') : 'Philippines', ['error' => $e('country'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'country-name']])
+        . ac_f('City / Municipality', $p . '-city', 'city', $v('city'), ['error' => $e('city'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level2', 'required' => 'required']])
+        . ac_f('Province', $p . '-province', 'province', $v('province'), ['error' => $e('province'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'address-level1', 'required' => 'required']])
+        . ac_f('Postal code', $p . '-postal', 'postal', $v('postal'), ['error' => $e('postal'), 'attrs' => ['maxlength' => 12, 'inputmode' => 'numeric', 'pattern' => '[0-9]{3,12}', 'autocomplete' => 'postal-code', 'required' => 'required']])
+        . ac_f('Country', $p . '-country', 'country', $v('country') !== '' ? $v('country') : 'Philippines', ['error' => $e('country'), 'attrs' => ['maxlength' => 60, 'autocomplete' => 'country-name', 'required' => 'required']])
         . '</div>'
         . '<label class="ac-check"><input type="checkbox" name="is_default" value="1"' . (!empty($a['is_default']) ? ' checked' : '') . '> <span>Use as my default delivery address</span></label>'
         . '<div class="ac-actions"><button class="pill" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save address</button></div>'
@@ -89,7 +93,7 @@ function ac_tracker(array $o): string
     if ($o['status'] === 'cancelled') {
         return '<p class="ac-cancelled"><i class="fa-solid fa-ban"></i> This order was cancelled.</p>';
     }
-    $icons = ['placed' => 'receipt', 'confirmed' => 'circle-check', 'production' => 'scissors', 'shipped' => 'truck-fast', 'delivered' => 'box-open'];
+    $icons = ['placed' => 'receipt', 'confirmed' => 'circle-check', 'production' => 'scissors', 'ready_to_ship' => 'box', 'shipped' => 'truck-fast', 'delivered' => 'box-open'];
     $keys = array_keys(CSSP_STEPS);
     $idx = array_search($o['status'], $keys, true);
     $idx = $idx === false ? 0 : (int) $idx;
@@ -156,9 +160,13 @@ function ac_order(array $o, string $csrf, bool $open = false): string
             . ($it['variant'] !== '' ? '<small>' . h($it['variant']) . '</small>' : '')
             . '</span><span class="ac-it-q">× ' . (int) $it['qty'] . '</span><span class="ac-it-p">' . ac_price($line) . '</span></li>';
     }
-    $sub = $total - (float) $o['shipping'];
+    $sub = 0.0;
+    foreach ($o['items'] as $it) {
+        $sub += (float) $it['price'] * (int) $it['qty'];
+    }
     $h .= '</ul><div class="ac-sum">'
         . '<div><span>Subtotal</span><span>' . ac_price($sub) . '</span></div>'
+        . (!empty($o['discount']) ? '<div><span>Voucher discount</span><span>−' . ac_price((float) $o['discount']) . '</span></div>' : '')
         . '<div><span>Delivery</span><span>' . ((float) $o['shipping'] > 0 ? ac_price((float) $o['shipping']) : (!empty($o['shipping_tbc']) ? 'To be confirmed' : 'Free')) . '</span></div>'
         . '<div class="t"><span>Total</span><span>' . ac_price($total) . '</span></div></div></div>';
 
@@ -205,7 +213,7 @@ function ac_done(string $msg, string $tab): void
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $tokOk = isset($_POST['csrf']) && hash_equals($csrf, (string) $_POST['csrf']);
-    $phoneRx = '/^[0-9+()\-\s]{6,20}$/';
+    $phoneRx = '/^\+?[0-9]{7,15}$/';
 
     if (!$tokOk) {
         $flash = ['err', 'Your session expired. Please try again.'];
@@ -233,7 +241,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $e['email'] = 'Enter a valid email address.';
                 }
                 if ($f['phone'] !== '' && !preg_match($phoneRx, $f['phone'])) {
-                    $e['phone'] = 'Use digits, spaces, + ( ) or - only.';
+                    $e['phone'] = 'Use 7 to 15 digits with an optional leading +.';
                 }
                 if (!in_array($f['avatar_color'], CSSP_AVATARS, true)) {
                     $f['avatar_color'] = 'forest';
@@ -270,7 +278,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $e['recipient'] = 'Who receives the order?';
                 }
                 if ($a['phone'] !== '' && !preg_match($phoneRx, $a['phone'])) {
-                    $e['phone'] = 'Use digits, spaces, + ( ) or - only.';
+                    $e['phone'] = 'Use 7 to 15 digits with an optional leading +.';
                 }
                 if ($a['line1'] === '') {
                     $e['line1'] = 'Enter the street address.';
@@ -283,6 +291,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 }
                 if ($a['country'] === '') {
                     $e['country'] = 'Enter the country.';
+                }
+                if (!preg_match('/^[0-9]{3,12}$/', $a['postal'])) {
+                    $e['postal'] = 'Use a postal code containing 3 to 12 digits.';
                 }
                 $existing = cssp_addresses($who['key']);
                 if ($id === null && count($existing) >= 10) {
@@ -335,7 +346,7 @@ $orders = cssp_orders($who);
 $inProgress = 0;
 $spent = 0.0;
 foreach ($orders as $o) {
-    if (in_array($o['status'], ['placed', 'confirmed', 'production', 'shipped'], true)) {
+    if (in_array($o['status'], ['placed', 'confirmed', 'production', 'ready_to_ship', 'shipped'], true)) {
         $inProgress++;
     }
     if ($o['status'] !== 'cancelled') {
@@ -459,6 +470,7 @@ $logoutOk = !$who['demo'];
                 <button role="tab" data-tab="overview"><i
                         class="fa-solid fa-table-columns"></i><span>Overview</span></button>
                 <button role="tab" data-tab="orders"><i class="fa-solid fa-box"></i><span>Orders</span></button>
+                <button role="tab" data-tab="support"><i class="fa-solid fa-message"></i><span>Messages</span></button>
                 <button role="tab" data-tab="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
                 <button role="tab" data-tab="addresses"><i
                         class="fa-solid fa-location-dot"></i><span>Addresses</span></button>
@@ -574,6 +586,31 @@ $logoutOk = !$who['demo'];
                     </div>
                 </div>
 
+                <div class="ac-panel" data-panel="support" role="tabpanel">
+                    <div class="ac-card">
+                        <div class="ac-card-h"><h2>Messages &amp; feedback</h2><span class="ac-count">Send a question or review</span></div>
+                        <form id="accountSupportForm" class="ac-support-form" novalidate>
+                            <label>Concern type
+                                <select name="category" required>
+                                    <option value="concern">Concern / question</option>
+                                    <option value="feedback">Rating &amp; feedback</option>
+                                </select>
+                            </label>
+                            <label>Subject<input name="subject" maxlength="160" required></label>
+                            <label id="accountRatingWrap" hidden>Rating
+                                <select name="rating"><option value="">Choose rating</option><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Fair</option><option value="2">2 - Poor</option><option value="1">1 - Very poor</option></select>
+                            </label>
+                            <label>Message<textarea name="message" rows="4" maxlength="3000" required></textarea></label>
+                            <p class="ac-muted" id="accountSupportStatus" role="status" aria-live="polite"></p>
+                            <button class="pill" type="submit">Send message</button>
+                        </form>
+                    </div>
+                    <div class="ac-card">
+                        <div class="ac-card-h"><h2>Your message history</h2><button type="button" class="pill o" id="refreshSupport">Refresh</button></div>
+                        <div id="accountSupportThreads" class="ac-support-threads"></div>
+                    </div>
+                </div>
+
                 <!-- PROFILE -->
                 <div class="ac-panel" data-panel="profile" role="tabpanel">
                     <form class="ac-card ac-form" method="post" action="account.php#profile" novalidate>
@@ -587,7 +624,7 @@ $logoutOk = !$who['demo'];
                             <?php $ro = empty($who['demo']) ? ['readonly' => 'readonly'] : []; ?>
                             <?= ac_f('Full name', 'pf-name', 'full_name', (string) $pf['full_name'], ['error' => $pe['full_name'] ?? '', 'attrs' => array_merge(['maxlength' => 80, 'autocomplete' => 'name', 'required' => 'required'], $ro)]) ?>
                             <?= ac_f('Email', 'pf-email', 'email', (string) $pf['email'], ['type' => 'email', 'error' => $pe['email'] ?? '', 'attrs' => array_merge(['maxlength' => 120, 'autocomplete' => 'email', 'required' => 'required'], $ro)]) ?>
-                            <?= ac_f('Phone', 'pf-phone', 'phone', (string) $pf['phone'], ['type' => 'tel', 'error' => $pe['phone'] ?? '', 'attrs' => ['maxlength' => 20, 'autocomplete' => 'tel', 'placeholder' => '+63 900 000 0000']]) ?>
+                            <?= ac_f('Phone', 'pf-phone', 'phone', (string) $pf['phone'], ['type' => 'tel', 'error' => $pe['phone'] ?? '', 'attrs' => ['maxlength' => 16, 'autocomplete' => 'tel', 'placeholder' => '+639000000000']]) ?>
                             <?= ac_f('Company / vessel', 'pf-company', 'company', (string) $pf['company'], ['attrs' => ['maxlength' => 100, 'autocomplete' => 'organization']]) ?>
                             <?= ac_f('Job title', 'pf-job', 'job_title', (string) $pf['job_title'], ['attrs' => ['maxlength' => 60, 'autocomplete' => 'organization-title']]) ?>
                         </div>
@@ -745,6 +782,7 @@ $logoutOk = !$who['demo'];
                     href="./products.php">Products</a></span></div>
     </footer>
 
+    <script src="<?= cssp_asset('./js files/input-guards.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/account.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/shop-core.js') ?>"></script>
     <script src="<?= cssp_asset('./js files/receipt.js') ?>"></script>

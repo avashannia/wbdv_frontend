@@ -400,51 +400,35 @@ body.contacts-page .cu-field .err,
 
 body.contacts-page #toastContainer {
   position: fixed !important;
-  right: 26px !important;
-  bottom: 26px !important;
+  right: max(18px, env(safe-area-inset-right)) !important;
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
   left: auto !important;
   top: auto !important;
   width: auto !important;
-  max-width: calc(100vw - 52px) !important;
+  max-width: calc(100vw - 36px) !important;
   transform: none !important;
-  z-index: 9999 !important;
+  z-index: 10000 !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-end !important;
   pointer-events: none;
 }
 
-body.contacts-page #toastContainer .cu-toast {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 11px !important;
-  width: max-content !important;
-  max-width: 100% !important;
-  padding: 14px 22px !important;
-  border-radius: 999px !important;
-  background: #143323 !important;
-  color: #f3f1e7 !important;
+body.contacts-page #toastContainer .toast {
+  display: block !important;
+  width: auto !important;
+  max-width: min(390px, calc(100vw - 36px)) !important;
+  padding: 12px 16px !important;
+  border-radius: 12px !important;
+  background: #123f2d !important;
+  color: #fff !important;
   border: 1px solid rgba(143, 220, 176, 0.32) !important;
-  font-size: 14.5px !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
-  line-height: 1.35 !important;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3) !important;
+  line-height: 1.45 !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22) !important;
   pointer-events: auto;
-  animation: cuToastSlideInRight 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-}
-
-body.contacts-page #toastContainer .cu-toast i {
-  color: #f5b041 !important;
-  font-size: 16px !important;
-  flex-shrink: 0;
-}
-
-body.contacts-page #toastContainer .cu-toast.is-success i {
-  color: #8fdcb0 !important;
-}
-
-body.contacts-page #toastContainer .cu-toast.cu-toast-hide {
-  animation: cuToastSlideOutRight 0.24s ease-in forwards !important;
+  animation: none !important;
 }
 
 /* =========================================
