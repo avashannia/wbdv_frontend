@@ -162,7 +162,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Fast replies, honest prices and on-time delivery, from the first quote to the reorder.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/pillars/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
+                    <img src="./assets/pillars/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The customer</span>
                     <span class="pil-num">03</span>
