@@ -351,8 +351,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
             <div class="lbl">[ Ready to order? ]</div>
             <h2>Take the next step.</h2>
             <p class="sub" style="margin-inline:auto">Outfit your team, start to finish.</p>
-            <button class="pill" data-open="quote">Get a free quote</button><a class="pill o"
-                href="mailto:hello@example.com">Email us</a>
+            <a class="pill" href="./products.php">Order Now</a><a class="pill o"
+                href="mailto:csspgarments@gmail.com">Email us</a>
         </div>
     </section>
 
