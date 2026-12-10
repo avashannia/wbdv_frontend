@@ -30,19 +30,19 @@
     F: "Safety Footwear",
   };
   var P = [
-    ["U", "Coveralls (Royal Blue)", 1000, "user-shield", "Bestseller", "UNI-PR1"],
-    ["U", "Coveralls (Orange)", 1000, "user-shield", "New", "UNI-PR2"],
-    ["U", "Coveralls (Khaki)", 1000, "user-shield", "Sale", "UNI-PR3"],
-    ["K", "Chef's Polo Long Sleeve (Ver. 1)", 800, "utensils", "New", "UNI-PR4"],
-    ["K", "Chef's Polo Long Sleeve (Ver. 2)", 950, "utensils", "New", "UNI-PR5"],
-    ["K", "Kitchen Crew Polo", 800, "utensils", "Bestseller", "UNI-PR6"],
-    ["K", "Chef's Pants", 500, "utensils", "Sale", "UNI-PR7"],
-    ["K", "Kitchen Crew Checkered Pants", 500, "utensils", "Bestseller", "UNI-PR8"],
-    ["J", "Winter Jacket", 1500, "wind", "New", "UNI-PR9"],
-    ["J", "Ordinary Jacket", 1500, "wind", "New", "UNI-PR10"],
-    ["F", "MG Safety (High Cut)", 1500, "shoe-prints", "Bestseller", "SHO-PR1"],
-    ["F", "Rockwinner (Low Cut)", 1200, "shoe-prints", "New", "SHO-PR2"],
-    ["F", "MG Safety (Low Cut)", 1200, "shoe-prints", "Sale", "SHO-PR3"],
+    ["U", "Coveralls (Royal Blue)", 1000, "user-shield", "Bestseller", "UNI-PR1", "assets/Products/UNI-PR1-Front-Coverall (Blue).png"],
+    ["U", "Coveralls (Orange)", 1000, "user-shield", "New", "UNI-PR2", "assets/Products/UNI-PR2-Front-Coverall (Orange).png"],
+    ["U", "Coveralls (Khaki)", 1000, "user-shield", "Sale", "UNI-PR3", "assets/Products/UNI-PR3-Front-Coverall (Khaki).png"],
+    ["K", "Chef's Polo Long Sleeve (Ver. 1)", 800, "utensils", "New", "UNI-PR4", "assets/Products/UNI-PR4-Front-Top1.png"],
+    ["K", "Chef's Polo Long Sleeve (Ver. 2)", 950, "utensils", "New", "UNI-PR5", "assets/Products/UNI-PR5-Front-Top2.png"],
+    ["K", "Kitchen Crew Polo", 800, "utensils", "Bestseller", "UNI-PR6", "assets/Products/UNI-PR6-Front-Top3.png"],
+    ["K", "Chef's Pants", 500, "utensils", "Sale", "UNI-PR7", "assets/Products/UNI-PR7-Front-Pants1.png"],
+    ["K", "Kitchen Crew Checkered Pants", 500, "utensils", "Bestseller", "UNI-PR8", "assets/Products/UNI-PR8-Front-Pants2.png"],
+    ["J", "Winter Jacket", 1500, "wind", "New", "UNI-PR9", "assets/Products/UNI-PR9-Front-Jacket1.png"],
+    ["J", "Ordinary Jacket", 1500, "wind", "New", "UNI-PR10", "assets/Products/UNI-PR10-Front-Jacket2.png"],
+    ["F", "MG Safety (High Cut)", 1500, "shoe-prints", "Bestseller", "SHO-PR1", "assets/Products/SHO-PR1-Front-High Cut (MG Safety).png"],
+    ["F", "Rockwinner (Low Cut)", 1200, "shoe-prints", "New", "SHO-PR2", "assets/Products/SHO-PR2-Front-Low Cut (Rockwinner).png"],
+    ["F", "MG Safety (Low Cut)", 1200, "shoe-prints", "Sale", "SHO-PR3", "assets/Products/SHO-PR3-Front-Low Cut (MG Safety).png"],
   ];
   var SLIDES = P.map(function (_, index) { return index; });
   var UNIFORM_SIZES = [
