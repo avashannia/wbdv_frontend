@@ -30,13 +30,19 @@
                     <div class="panel mega">
                         <div class="col">
                             <h4>Uniforms</h4>
-                            <div class="thumb"><i class="fa-solid fa-user-tie"></i></div>
+                            <div class="mega-feature-card">
+                                <img src="./assets/UNIFORM_MEGA MENU.png" />
+                            </div>
+                            <!-- <div class="thumb"><i class="fa-solid fa-user-tie"></i></div> -->
                             <p>Maritime &amp; Culinary Uniforms</p>
                             <a class="pill" href="./products.php#uniforms">Gear Up</a>
                         </div>
                         <div class="col">
                             <h4>Safety Footwear</h4>
-                            <div class="thumb"><i class="fa-solid fa-shoe-prints"></i></div>
+                            <div class="mega-feature-card">
+                                <img src="./assets/SAFETYFOOTWEAR_MEGA MENU.png" />
+                            </div>
+                            <!-- <div class="thumb"><i class="fa-solid fa-shoe-prints"></i></div> -->
                             <p>Steel-toe Safety Shoe</p>
                             <a class="pill" href="./products.php#safety-footwears">Secure Step</a>
                         </div>
