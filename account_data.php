@@ -450,7 +450,7 @@ function cssp_map_status(string $raw): string
  */
 function cssp_api_orders(): ?array
 {
-    $d = cssp_api_request('orders.php');
+    $d = cssp_api_request('orders.php', ['scope' => 'mine']);
     if ($d === null) {
         return null;
     }
@@ -487,6 +487,8 @@ function cssp_api_orders(): ?array
         if (!is_array($r)) {
             continue;
         }
+        $currency = strtoupper((string) $pick($r, ['currency'], 'PHP'));
+        $priceRate = CSSP_CURRENCIES[$currency] ?? 1.0;
         $items = [];
         foreach ((array) $pick($r, ['items', 'order_items', 'lines'], []) as $it) {
             if (!is_array($it)) {
@@ -496,7 +498,7 @@ function cssp_api_orders(): ?array
                 'name' => (string) $pick($it, ['name', 'product_name', 'title', 'sku'], 'Item'),
                 'variant' => (string) $pick($it, ['size_label', 'sizeLabel', 'size', 'variant'], ''),
                 'qty' => max(1, (int) $pick($it, ['quantity', 'qty'], 1)),
-                'price' => (float) $pick($it, ['unit_price', 'price', 'unit'], 0),
+                'price' => round((float) $pick($it, ['unit_price', 'price', 'unit'], 0) / $priceRate, 2),
             ];
         }
         $cost = $pick($r, ['delivery_cost', 'shipping_cost', 'shipping', 'delivery_fee'], null);
@@ -510,6 +512,7 @@ function cssp_api_orders(): ?array
             'order_no' => (string) $pick($r, ['order_no', 'order_number', 'number', 'reference'], '#' . $pick($r, ['id'], $i + 1)),
             'created_at' => $ts($pick($r, ['created_at', 'placed_at', 'order_date', 'date'], 0)),
             'status' => cssp_map_status((string) $pick($r, ['status', 'order_status'], 'placed')),
+            'currency' => isset(CSSP_CURRENCIES[$currency]) ? $currency : 'PHP',
             'payment' => (string) $pick($r, ['payment_method', 'payment'], ''),
             'shipping' => $cost === null ? 0.0 : (float) $cost,
             'shipping_tbc' => $cost === null || (float) $cost <= 0,

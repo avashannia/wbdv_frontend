@@ -2041,6 +2041,7 @@ footer {
 }
 .sr div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px 4px;
@@ -2055,6 +2056,23 @@ footer {
   margin: 0;
   padding: 6px 14px;
   font-size: 12px;
+}
+.product-size {
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(235, 230, 213, 0.55);
+  border-radius: 9px;
+  background: rgba(235, 230, 213, 0.96);
+  color: #0f3d2c;
+  font: inherit;
+  font-size: 12px;
+}
+.sr .product-size {
+  min-width: 150px;
+  border-color: var(--line);
+}
+.cap .product-size {
+  width: 100%;
 }
 .toast {
   position: fixed;

@@ -1,12 +1,12 @@
 /* cart-extras.js
    Load AFTER shop-core.js and the page's own script (script.js / products_script.js).
-   1) "Proceed to checkout" (and old ?checkout=1 links) go straight to account.php#checkout.
+   1) "Proceed to checkout" (and old ?checkout=1 links) go to the server-backed checkout.
    2) Adds a compact Recommendations strip + Vouchers + discount totals inside the cart sidebar. */
 (function () {
   "use strict";
   var S = window.CSSPShop;
   if (!S) return;
-  var CHECKOUT = "./account.php#checkout";
+  var CHECKOUT = "./checkout.php";
 
   function toast(m) {
     var t = document.createElement("div");

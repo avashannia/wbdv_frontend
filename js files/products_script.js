@@ -595,11 +595,17 @@
       csrfToken = data.csrf_token || "";
       updateAccountUI();
       var authMode = new URLSearchParams(window.location.search).get("auth");
-      if (authMode === "login" || (authMode === "required" && !sessionUser)) {
+      if (authMode === "checkout" && sessionUser) {
+        window.location.replace("./checkout.php");
+        return;
+      }
+      if (authMode === "login" || authMode === "checkout" || (authMode === "required" && !sessionUser)) {
         $("#accountMessage").textContent =
           authMode === "required"
             ? "Please log in with an administrator account to open the dashboard."
-            : "";
+            : authMode === "checkout"
+              ? "Log in or create an account to continue checkout."
+              : "";
         setAccountMode("login");
         openOverlay($("#account"));
       }
@@ -953,7 +959,12 @@
       updateAccountUI();
       this.reset();
       setAccountMode("login");
-      if (new URLSearchParams(window.location.search).get("auth") === "required") {
+      var authMode = new URLSearchParams(window.location.search).get("auth");
+      if (authMode === "checkout") {
+        window.location.href = "./checkout.php";
+        return;
+      }
+      if (authMode === "required") {
         if (sessionUser.role === "owner" || sessionUser.role === "admin") {
           window.location.href = "./dashboard.php";
           return;
