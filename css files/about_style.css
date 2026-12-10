@@ -963,3 +963,14 @@ body .drawer {
     transition: none;
   }
 }
+
+.about-page h2 .mw > span {
+  transform: none !important;
+}
+
+.about-page .loc-reveal,
+.about-page .loc-reveal.is-inview {
+  opacity: 1 !important;
+  transform: none !important;
+  transition-delay: 0ms !important;
+}
