@@ -1247,6 +1247,7 @@
     --panel: #fff;
     --hov: transparent;
   }
+
   body {
     background: #fff !important;
     color: #111 !important;
@@ -1320,6 +1321,82 @@
 .ac-f input[readonly] {
   opacity: 0.75;
   cursor: not-allowed;
+}
+
+.ac-saved-payments {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ac-saved-payments li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.ac-saved-payments li span {
+  display: grid;
+  gap: 3px;
+}
+.ac-saved-payments small {
+  color: var(--muted);
+}
+.ac-saved-payments > li > i {
+  color: var(--pine);
+}
+.ac-order-feedback {
+  flex: 1 1 100%;
+}
+.ac-order-rating-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.4fr) minmax(220px, 1fr);
+  gap: 10px 14px;
+  align-items: end;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.ac-order-rating-form h4,
+.ac-order-rating-form .ac-muted {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ac-order-rating-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.ac-order-rating-form select,
+.ac-order-rating-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.ac-order-rating-form textarea {
+  resize: none;
+}
+.ac-order-rating-saved {
+  margin: 14px 0 0;
+  color: var(--pine);
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .ac-order-rating-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* checkout.css: the Checkout tab on account.php. Loads after account.css and reuses its tokens. */

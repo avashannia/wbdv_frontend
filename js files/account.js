@@ -147,8 +147,8 @@
     var n = 0;
     try {
       var c = window.CSSPSiteState && window.CSSPSiteState.getCart();
-      (c || []).forEach(function (i) {
-        n += parseInt(i.quantity || i.qty || 1, 10) || 0;
+      (c || []).forEach(function () {
+        n += 1;
       });
     } catch (e) {}
     var b = $("#cartCount");
@@ -267,7 +267,8 @@
     supportThreads.replaceChildren();
     supportRequest("./api/support.php")
       .then(function (result) {
-        (result.tickets || []).forEach(function (ticket) {
+        var tickets = result.tickets || [];
+        tickets.forEach(function (ticket) {
           var card = document.createElement("article"),
             heading = document.createElement("h3"),
             info = document.createElement("p"),
@@ -320,9 +321,115 @@
           empty.textContent = "No message threads yet.";
           supportThreads.appendChild(empty);
         }
+        renderOrderFeedback(tickets);
       })
       .catch(function (error) { supportMessage(error.message, true); });
   }
+  function renderOrderFeedback(tickets) {
+    $$(".ac-order-feedback[data-order-feedback]").forEach(function (container) {
+      container.replaceChildren();
+      var orderId = Number(container.dataset.orderFeedback),
+        orderNo = container.dataset.orderNumber || "",
+        previous = tickets.find(function (ticket) {
+          return Number(ticket.order_id) === orderId && ticket.category === "feedback";
+        });
+      if (previous) {
+        var thanks = document.createElement("p");
+        thanks.className = "ac-order-rating-saved";
+        thanks.textContent = "Thank you for rating this order " + previous.rating + "/5.";
+        container.appendChild(thanks);
+        return;
+      }
+
+      var form = document.createElement("form"),
+        title = document.createElement("h4"),
+        ratingLabel = document.createElement("label"),
+        rating = document.createElement("select"),
+        messageLabel = document.createElement("label"),
+        message = document.createElement("textarea"),
+        status = document.createElement("p"),
+        button = document.createElement("button");
+      form.className = "ac-order-rating-form";
+      title.textContent = "Rate this delivered order";
+      ratingLabel.textContent = "Rating";
+      rating.name = "rating";
+      rating.required = true;
+      var placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choose a rating";
+      rating.appendChild(placeholder);
+      [["5", "5 - Excellent"], ["4", "4 - Good"], ["3", "3 - Fair"], ["2", "2 - Poor"], ["1", "1 - Very poor"]]
+        .forEach(function (item) {
+          var option = document.createElement("option");
+          option.value = item[0];
+          option.textContent = item[1];
+          rating.appendChild(option);
+        });
+      ratingLabel.appendChild(rating);
+      messageLabel.textContent = "Feedback";
+      message.name = "message";
+      message.required = true;
+      message.maxLength = 3000;
+      message.rows = 3;
+      message.placeholder = "Tell us how the order went";
+      messageLabel.appendChild(message);
+      status.className = "ac-muted";
+      status.setAttribute("aria-live", "polite");
+      button.type = "submit";
+      button.className = "pill o";
+      button.textContent = "Send rating";
+      form.append(title, ratingLabel, messageLabel, status, button);
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var text = message.value.trim();
+        if (!/^[1-5]$/.test(rating.value) || text.length < 3) {
+          supportToast("Choose a rating and enter feedback of at least 3 characters.");
+          status.textContent = "Choose a rating and enter feedback of at least 3 characters.";
+          return;
+        }
+        button.disabled = true;
+        sendSupport({
+          action: "create",
+          category: "feedback",
+          order_id: orderId,
+          subject: "Order feedback: " + orderNo,
+          rating: rating.value,
+          message: text,
+        }).then(function () {
+          supportToast("Thank you for your order feedback.");
+          loadSupport();
+        }).catch(function (error) {
+          status.textContent = error.message;
+          supportToast(error.message);
+        }).finally(function () { button.disabled = false; });
+      });
+      container.appendChild(form);
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-confirm-cod]");
+    if (!button) return;
+    var orderNo = button.dataset.confirmCod;
+    button.disabled = true;
+    supportRequest("./api/auth.php?action=session").then(function (session) {
+      return supportRequest("./api/orders.php", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "confirm_cod",
+          order_no: orderNo,
+          csrf_token: session.csrf_token || "",
+        }),
+      });
+    }).then(function () {
+      supportToast("Cash payment confirmation saved.");
+      window.setTimeout(function () { window.location.reload(); }, 500);
+    }).catch(function (error) {
+      button.disabled = false;
+      supportToast(error.message);
+    });
+  });
   if (supportForm) {
     var categorySelect = $('select[name="category"]', supportForm),
       ratingWrap = $("#accountRatingWrap"),
@@ -366,6 +473,7 @@
     });
     $("#refreshSupport").addEventListener("click", loadSupport);
   }
+  if ($$(".ac-order-feedback[data-order-feedback]").length) loadSupport();
 
   /* ---- Flash message ---- */
   var flash = $("#acFlash");

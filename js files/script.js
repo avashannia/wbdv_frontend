@@ -268,7 +268,7 @@
       list.appendChild(empty);
     }
     cart.forEach(function (item, index) {
-      n += item.quantity;
+      n += 1;
       if (item.selected !== false) t += item.price * item.quantity;
       var im = itemImg(item),
         row = document.createElement("div"),

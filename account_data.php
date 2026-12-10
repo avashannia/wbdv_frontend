@@ -10,6 +10,7 @@
  * Keep that file outside the public web folder if you can (change CSSP_DB_FILE below).
  */
 declare(strict_types=1);
+/* customer profile, address, and account data helpers live here */
 
 /* The account page keeps its own small session (form tokens, flash messages) under a separate cookie.
    Who is logged in always comes from the shop's own login API (api/auth.php), see cssp_api_request(). */
@@ -189,6 +190,17 @@ function cssp_db(): PDO
         is_default INTEGER NOT NULL DEFAULT 0
     )');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_addr_user ON account_addresses (user_key)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS account_saved_payments (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_key     TEXT NOT NULL,
+        method       TEXT NOT NULL,
+        account_ref  TEXT NOT NULL DEFAULT \'\',
+        card_brand   TEXT NOT NULL DEFAULT \'\',
+        card_last4   TEXT NOT NULL DEFAULT \'\',
+        card_expiry  TEXT NOT NULL DEFAULT \'\',
+        updated_at   INTEGER NOT NULL,
+        UNIQUE (user_key, method)
+    )');
     $pdo->exec('CREATE TABLE IF NOT EXISTS account_orders (
         id          INTEGER PRIMARY KEY AUTOINCREMENT,
         user_key    TEXT NOT NULL,
@@ -352,6 +364,16 @@ function cssp_address_default(string $key, int $id): void
         ->execute([$id, $key]);
 }
 
+function cssp_saved_payment_methods(string $key): array
+{
+    $statement = cssp_db()->prepare(
+        'SELECT id, method, account_ref, card_brand, card_last4, card_expiry, updated_at
+         FROM account_saved_payments WHERE user_key = ? ORDER BY updated_at DESC, id DESC'
+    );
+    $statement->execute([$key]);
+    return $statement->fetchAll();
+}
+
 /* ---------- orders ---------- */
 const CSSP_STEPS = [
     'placed' => 'Order placed',
@@ -493,6 +515,13 @@ function cssp_api_orders(): ?array
         }
         $currency = strtoupper((string) $pick($r, ['currency'], 'PHP'));
         $priceRate = CSSP_CURRENCIES[$currency] ?? 1.0;
+        $paymentMethod = (string) $pick($r, ['payment_method', 'payment'], '');
+        $paymentLabels = [
+            'gcash' => 'GCash (simulated)',
+            'maya' => 'PayMaya (simulated)',
+            'cod' => 'Cash on Delivery',
+            'card' => 'Card (simulated)',
+        ];
         $items = [];
         foreach ((array) $pick($r, ['items', 'order_items', 'lines'], []) as $it) {
             if (!is_array($it)) {
@@ -518,7 +547,8 @@ function cssp_api_orders(): ?array
             'created_at' => $ts($pick($r, ['created_at', 'placed_at', 'order_date', 'date'], 0)),
             'status' => cssp_map_status((string) $pick($r, ['status', 'order_status'], 'placed')),
             'currency' => isset(CSSP_CURRENCIES[$currency]) ? $currency : 'PHP',
-            'payment' => (string) $pick($r, ['payment_method', 'payment'], ''),
+            'payment' => $paymentLabels[$paymentMethod] ?? $paymentMethod,
+            'payment_status' => (string) $pick($r, ['payment_status'], 'pending'),
             'shipping' => $cost === null ? 0.0 : round((float) $cost / $priceRate, 2),
             'discount' => round($discount / $priceRate, 2),
             'shipping_tbc' => $cost === null || (float) $cost <= 0,
@@ -876,6 +906,7 @@ function cssp_ck_validate(array $in, bool $hasOrders): array
     if (!is_array($raw) || !$raw || count($raw) > 60) {
         $e['items'] = 'Your cart is empty. Add a product first.';
     } else {
+        $quantityTotal = 0;
         foreach ($raw as $it) {
             $it = is_array($it) ? $it : [];
             $name = cssp_ck_clean($it['name'] ?? '');
@@ -886,6 +917,11 @@ function cssp_ck_validate(array $in, bool $hasOrders): array
                 || !is_numeric($price) || (float) $price < 0 || (float) $price > 1000000 || cssp_ck_clean($it['sku'] ?? '') === ''
             ) {
                 $e['items'] = 'One of the items in your cart is not valid. Please review your cart.';
+                break;
+            }
+            $quantityTotal += (int) $qty;
+            if ($quantityTotal > 20) {
+                $e['items'] = 'Online orders are limited to 20 units. Request a quote for orders of 21 or more.';
                 break;
             }
             $items[] = ['name' => $name, 'variant' => mb_substr(cssp_ck_clean($it['variant'] ?? ''), 0, 60), 'qty' => (int) $qty, 'price' => round((float) $price, 2)];

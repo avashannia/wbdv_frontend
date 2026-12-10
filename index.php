@@ -1,8 +1,9 @@
 <?php
+/* home page for browsing and public store actions */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-/* Who is logged in? session_user.php understands most login code; run whoami.php (localhost) to see your keys. */
+/* check who is signed in before showing the account link */
 require_once __DIR__ . '/session_user.php';
 $cssp_user = cssp_session_user();
 $cssp_parts = $cssp_user ? preg_split('/\s+/', trim($cssp_user['name'])) : [''];
@@ -176,11 +177,10 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
     <section class="fill">
         <div class="fill-in">
             <div class="lbl">[ Garments, done right ]</div>
-            <!-- Add photos: assets/fill/teams.jpg, offices.jpg, sizes.jpg -->
-            <p id="fillText">We’re dressing teams <span class="chip"><img src="assets/fill/teams.jpg" alt=""
+            <p id="fillText">We’re dressing teams <span class="chip"><img src="assets/Index/crew.jpg" alt=""
                         onerror="this.remove()"></span> across schools, offices, <span class="chip"><img
-                        src="assets/fill/offices.jpg" alt="" onerror="this.remove()"></span> workshops and <span
-                    class="chip"><img src="assets/fill/sizes.jpg" alt="" onerror="this.remove()"></span> every size.</p>
+                        src="assets/Index/quality.jpg" alt="" onerror="this.remove()"></span> workshops and <span
+                    class="chip"><img src="assets/Index/sizing-fitting.jpg" alt="" onerror="this.remove()"></span> every size.</p>
             <div class="fill-meta"><span class="fill-est">Est. 2023</span><span>Trusted garments. Honest trading.</span>
             </div>
         </div>

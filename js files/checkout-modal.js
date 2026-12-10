@@ -4,11 +4,12 @@
     currencies = { PH: "PHP", US: "USD", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR", PT: "EUR", IE: "EUR", GR: "EUR" },
   countryNames = { PH: "Philippines", US: "United States", DE: "Germany", FR: "France", ES: "Spain", IT: "Italy", NL: "Netherlands", BE: "Belgium", AT: "Austria", PT: "Portugal", IE: "Ireland", GR: "Greece" },
     form, step = 1, user = null, csrf = "", authMode = "login", lastReceipt = null,
-    accountLoginOnly = false;
+    accountLoginOnly = false, accountCsrf = "", savedAddresses = [],
+    savedPaymentMethods = [], hasPreviousOrder = false, activeSavedPayment = null;
 
   function makeCheckout() {
     var existing = document.getElementById("checkoutForm");
-    if (existing && existing.querySelector("[data-checkout-step]")) return;
+    if (existing && existing.dataset.checkoutVersion === "2") return;
     if (existing) {
       var oldOverlay = document.getElementById("checkout");
       if (oldOverlay) oldOverlay.remove();
@@ -17,19 +18,27 @@
     overlay.className = "ov";
     overlay.id = "checkout";
     overlay.innerHTML =
-      '<form class="box checkout-form cssp-checkout" id="checkoutForm" novalidate>' +
+      '<form class="box checkout-form cssp-checkout" id="checkoutForm" data-checkout-version="2" novalidate>' +
       '<button type="button" class="ib x" data-close aria-label="Close checkout">×</button><span class="drawer-kicker">SECURE CHECKOUT</span>' +
       '<h3 id="checkoutTitle">Sign in to continue</h3><p class="checkout-progress" id="checkoutProgress"></p>' +
-      '<div class="checkout-step" data-checkout-step="1"><p id="checkoutAccount">Sign in or create an account before placing an order.</p>' +
+      '<div class="checkout-step" data-checkout-step="1"><p id="checkoutAccount">Sign in or create an account before placing an order.</p><p class="checkout-payment-note">Online orders are limited to 20 units. For 21 or more, use Request a Quote.</p>' +
       '<div class="checkout-auth-tabs"><button type="button" class="is-active" data-auth-mode="login">Log in</button><button type="button" data-auth-mode="register">Create account</button></div>' +
       '<label class="checkout-register-field" hidden>Full name<input name="auth_name" autocomplete="name" maxlength="120"></label>' +
       '<label>Email<input name="auth_email" type="email" autocomplete="email"></label><label>Password<input name="auth_password" type="password" autocomplete="current-password"></label>' +
       '<button class="pill" type="button" id="checkoutAuthSubmit">Log in</button><p class="checkout-error" id="checkoutAuthError"></p></div>' +
-      '<div class="checkout-step" data-checkout-step="2" hidden><div class="checkout-fields"><label>Full name<input id="checkoutName" name="full_name" maxlength="120" required></label><label>Email<input id="checkoutEmail" name="email" type="email" maxlength="190" required></label><label>Phone<input id="checkoutPhone" name="phone" inputmode="tel" required></label></div></div>' +
-      '<div class="checkout-step" data-checkout-step="3" hidden><label>Country<select id="checkoutCountry" name="country"><option value="PH">Philippines (PHP)</option><option value="US">United States (USD)</option><option value="DE">Germany (EUR)</option><option value="FR">France (EUR)</option><option value="ES">Spain (EUR)</option><option value="IT">Italy (EUR)</option><option value="NL">Netherlands (EUR)</option><option value="BE">Belgium (EUR)</option><option value="AT">Austria (EUR)</option><option value="PT">Portugal (EUR)</option><option value="IE">Ireland (EUR)</option><option value="GR">Greece (EUR)</option></select></label>' +
-      '<div class="checkout-fields"><label>City / location<input id="checkoutCity" name="city" list="checkoutCityOptions" required><datalist id="checkoutCityOptions"></datalist></label><label>Province / region<input id="checkoutProvince" name="province" required></label><label>Postal code<input id="checkoutPostal" name="postal_code" inputmode="numeric" pattern="[0-9]{3,12}" required></label></div><label>Street address<textarea id="checkoutAddress" name="address" required></textarea></label></div>' +
+      '<div class="checkout-step" data-checkout-step="2" hidden><div class="checkout-fields"><label>Full name<input id="checkoutName" name="full_name" maxlength="120" required></label><label>Email<input id="checkoutEmail" name="email" type="email" maxlength="190" required></label><label>Phone<input id="checkoutPhone" name="phone" type="tel" inputmode="tel" required></label></div></div>' +
+      '<div class="checkout-step" data-checkout-step="3" hidden><label id="checkoutSavedAddressWrap" hidden>Would you like to use a saved address?<select id="checkoutSavedAddress"><option value="">Enter a new address</option></select></label><label>Country<select id="checkoutCountry" name="country"><option value="PH">Philippines (PHP)</option><option value="US">United States (USD)</option><option value="DE">Germany (EUR)</option><option value="FR">France (EUR)</option><option value="ES">Spain (EUR)</option><option value="IT">Italy (EUR)</option><option value="NL">Netherlands (EUR)</option><option value="BE">Belgium (EUR)</option><option value="AT">Austria (EUR)</option><option value="PT">Portugal (EUR)</option><option value="IE">Ireland (EUR)</option><option value="GR">Greece (EUR)</option></select></label>' +
+      '<div class="checkout-fields"><label>City / location<input id="checkoutCity" name="city" list="checkoutCityOptions" required><datalist id="checkoutCityOptions"></datalist></label><label>Province / region<input id="checkoutProvince" name="province" required></label><label>Postal code<input id="checkoutPostal" name="postal_code" inputmode="numeric" pattern="[0-9]{3,12}" required></label></div><label>Street address<textarea id="checkoutAddress" name="address" required></textarea></label>' +
+      '<label class="checkout-check"><input id="checkoutSaveAddress" type="checkbox" checked> Save this address to my account after the order</label></div>' +
       '<div class="checkout-step" data-checkout-step="4" hidden><p class="checkout-fee-note">Delivery is simulated, not a carrier quote; actual delivery fees may differ.</p><p>Simulated delivery fee: <strong id="checkoutFee"></strong></p><label>Payment method<select id="checkoutPayment" name="payment_method"></select></label>' +
-      '<div class="checkout-card-fields" id="checkoutCardFields" hidden><label>Card number<input id="checkoutCardNumber" name="card_number" inputmode="numeric" maxlength="19"></label><label>Expiry (MM/YY)<input id="checkoutCardExpiry" name="card_expiry" inputmode="numeric" maxlength="5"></label><label>Security code (simulation only)<input id="checkoutCardCvv" name="card_cvv" type="password" inputmode="numeric" maxlength="4"></label></div><p class="checkout-payment-note">No real payment is processed. Full card and security-code details are never saved.</p></div>' +
+      '<label id="checkoutSavedPaymentWrap" hidden>Use a saved payment method<select id="checkoutSavedPayment"><option value="">Enter payment details</option></select></label>' +
+      '<div class="checkout-wallet-fields" id="checkoutWalletFields" hidden><label id="checkoutWalletIdentifierTypeLabel">Account type<select id="checkoutWalletIdentifierType"><option value="mobile">Mobile number</option><option value="email">Email address</option></select></label><label id="checkoutWalletAccountLabel">Wallet account<input id="checkoutWalletAccount" name="wallet_account" autocomplete="off"></label></div>' +
+      '<div class="checkout-card-fields" id="checkoutCardFields" hidden><label>Card number<input id="checkoutCardNumber" name="card_number" inputmode="numeric" maxlength="19"></label><label>Expiry (MM/YY)<input id="checkoutCardExpiry" name="card_expiry" inputmode="numeric" maxlength="5"></label><label>Security code (simulation only)<input id="checkoutCardCvv" name="card_cvv" type="password" inputmode="numeric" maxlength="4"></label></div>' +
+      '<p class="checkout-saved-card" id="checkoutSavedCardNote" hidden></p>' +
+      '<label class="checkout-check" id="checkoutAuthorizeWrap" hidden><input id="checkoutPaymentAuthorized" type="checkbox"> <span id="checkoutAuthorizeText">Confirm simulated payment authorization</span></label>' +
+      '<label class="checkout-check" id="checkoutCodWrap" hidden><input id="checkoutCodConfirmed" type="checkbox"> I confirm this Cash on Delivery order and will pay upon delivery</label>' +
+      '<label class="checkout-check" id="checkoutSavePaymentWrap" hidden><input id="checkoutSavePayment" type="checkbox" checked> Save this simulated payment method to my account</label>' +
+      '<p class="checkout-payment-note">No real payment is processed. Never enter a wallet password, PIN, OTP or real card security code. Full card numbers and security codes are never sent or saved.</p></div>' +
       '<div class="checkout-step" data-checkout-step="5" hidden><div id="checkoutSummary" class="checkout-summary"></div><label>Message / notes to owner<textarea id="checkoutNotes" name="notes" maxlength="1000"></textarea></label><p class="checkout-payment-note">Your note will be attached to the order and sent to the admin inbox.</p></div>' +
       '<div class="checkout-step" data-checkout-step="6" hidden><div id="checkoutReceipt" class="checkout-receipt"></div><button type="button" class="pill" id="downloadReceipt">Download PDF Receipt</button></div>' +
       '<div class="err checkout-error" id="checkoutError"></div><div class="checkout-actions"><button class="pill o" type="button" id="checkoutBack" hidden>Back</button><button class="pill" type="button" id="checkoutNext">Next</button><button class="pill o" type="button" id="checkoutClose" data-close hidden>Close</button></div></form>';
@@ -50,6 +59,16 @@
     return window.CSSPShop
       ? window.CSSPShop.cart().filter(function (item) { return item.selected; })
       : [];
+  }
+  function selectedUnits() {
+    return cart().reduce(function (sum, item) { return sum + Number(item.quantity || 0); }, 0);
+  }
+  function openQuoteForLargeOrder() {
+    notify("Online checkout is limited to 20 units. Opening Request a Quote for larger orders.");
+    var quoteButton = document.querySelector('#drawer [data-open="quote"]') ||
+      document.querySelector('[data-open="quote"]');
+    if ($("#checkout") && $("#checkout").classList.contains("open")) close();
+    if (quoteButton) window.setTimeout(function () { quoteButton.click(); }, 120);
   }
   function subtotal() {
     return cart().reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0);
@@ -107,6 +126,61 @@
     }
     return true;
   }
+  async function loadAccountData() {
+    if (!user) {
+      accountCsrf = "";
+      savedAddresses = [];
+      savedPaymentMethods = [];
+      hasPreviousOrder = false;
+      return;
+    }
+    var data = await getJson("./account-data-api.php");
+    accountCsrf = data.csrf_token || "";
+    hasPreviousOrder = Boolean(data.has_order);
+    savedAddresses = Array.isArray(data.addresses) ? data.addresses : [];
+    savedPaymentMethods = Array.isArray(data.payment_methods) ? data.payment_methods : [];
+    renderSavedAddresses();
+  }
+  function renderSavedAddresses() {
+    var wrap = $("#checkoutSavedAddressWrap"),
+      select = $("#checkoutSavedAddress");
+    if (!wrap || !select) return;
+    select.replaceChildren();
+    var empty = document.createElement("option");
+    empty.value = "";
+    empty.textContent = "Enter a new address";
+    select.appendChild(empty);
+    savedAddresses.forEach(function (address) {
+      var option = document.createElement("option");
+      option.value = String(address.id);
+      option.textContent = (address.label || address.recipient || "Saved address") + " · " +
+        [address.city, address.province].filter(Boolean).join(", ");
+      select.appendChild(option);
+    });
+    wrap.hidden = !hasPreviousOrder || savedAddresses.length === 0;
+  }
+  function applySavedAddress() {
+    var address = savedAddresses.find(function (item) {
+      return String(item.id) === $("#checkoutSavedAddress").value;
+    });
+    if (!address) return;
+    var countryValue = String(address.country || ""),
+      country = countryNames[countryValue.toUpperCase()]
+        ? countryValue.toUpperCase()
+        : Object.keys(countryNames).find(function (code) {
+          return countryNames[code].toLowerCase() === countryValue.toLowerCase();
+        });
+    $("#checkoutName").value = address.recipient || $("#checkoutName").value;
+    $("#checkoutPhone").value = address.phone || $("#checkoutPhone").value;
+    $("#checkoutCity").value = address.city || "";
+    $("#checkoutProvince").value = address.province || "";
+    $("#checkoutPostal").value = address.postal || "";
+    $("#checkoutAddress").value = [address.line1, address.line2].filter(Boolean).join(", ");
+    if (country) {
+      $("#checkoutCountry").value = country;
+      loadCities(country);
+    }
+  }
   function syncUserFields() {
     if (!user) return;
     $("#checkoutName").value = user.full_name || "";
@@ -121,26 +195,37 @@
     if (!allLines.length) return notify("Add a product to your cart before checking out.");
     if (!lines.length) return notify("Select at least one item to continue to checkout.");
     if (lines.some(function (item) { return !item.sku || !item.size; })) return notify("Remove quote-only items from your cart before online checkout.");
+    if (selectedUnits() > 20) return openQuoteForLargeOrder();
     refreshSession().then(function (ready) {
       if (!ready) return;
-      form.reset();
-      $("#checkoutError").textContent = "";
-      $("#checkoutAuthError").textContent = "";
-      var currency = window.CSSPShop ? window.CSSPShop.curr() : "PHP";
-      $("#checkoutCountry").value = currency === "USD" ? "US" : currency === "EUR" ? "DE" : "PH";
-      loadCities($("#checkoutCountry").value);
-      syncUserFields();
-      showStep(user ? 2 : 1);
-      var drawer = document.getElementById("drawer"),
-        scrims = document.querySelectorAll("#cartScrim,.cart-scrim");
-      if (drawer) {
-        drawer.classList.remove("open");
-        drawer.setAttribute("aria-hidden", "true");
-      }
-      scrims.forEach(function (scrim) { scrim.classList.remove("open"); });
-      $("#checkout").classList.add("open");
-      $("#checkout").setAttribute("aria-hidden", "false");
-      document.body.classList.add("modal-open");
+      return loadAccountData().catch(function (error) {
+        accountCsrf = "";
+        savedAddresses = [];
+        savedPaymentMethods = [];
+        hasPreviousOrder = false;
+        notify("Saved checkout details could not be loaded: " + error.message);
+      }).then(function () {
+        form.reset();
+        activeSavedPayment = null;
+        $("#checkoutError").textContent = "";
+        $("#checkoutAuthError").textContent = "";
+        var currency = window.CSSPShop ? window.CSSPShop.curr() : "PHP";
+        $("#checkoutCountry").value = currency === "USD" ? "US" : currency === "EUR" ? "DE" : "PH";
+        loadCities($("#checkoutCountry").value);
+        renderSavedAddresses();
+        syncUserFields();
+        showStep(user ? 2 : 1);
+        var drawer = document.getElementById("drawer"),
+          scrims = document.querySelectorAll("#cartScrim,.cart-scrim");
+        if (drawer) {
+          drawer.classList.remove("open");
+          drawer.setAttribute("aria-hidden", "true");
+        }
+        scrims.forEach(function (scrim) { scrim.classList.remove("open"); });
+        $("#checkout").classList.add("open");
+        $("#checkout").setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+      });
     }).catch(function (error) { notify(error.message); });
   }
   function openLogin() {
@@ -184,7 +269,9 @@
     var panel = $('[data-checkout-step="' + step + '"]', form),
       fields = Array.prototype.slice.call(panel.querySelectorAll("input[required], select[required], textarea[required]"));
     for (var i = 0; i < fields.length; i++) {
-      var field = fields[i], value = field.value.trim();
+      var field = fields[i], value = field.type === "checkbox"
+        ? (field.checked ? "checked" : "")
+        : field.value.trim();
       field.setCustomValidity("");
       if (!value) field.setCustomValidity("This field is required.");
       else if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) field.setCustomValidity("Enter a valid email address.");
@@ -198,7 +285,33 @@
         return false;
       }
     }
-    if (step === 4 && $("#checkoutPayment").value === "card") {
+    if (step === 4) {
+      var method = $("#checkoutPayment").value,
+        wallet = $("#checkoutWalletAccount").value.trim(),
+        walletType = $("#checkoutWalletIdentifierType").value,
+        savedCard = activeSavedPayment && activeSavedPayment.method === "card";
+      if ((method === "gcash" || method === "maya") &&
+          (method === "gcash" || walletType === "mobile"
+            ? !/^\+?[0-9]{7,15}$/.test(wallet)
+            : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(wallet))) {
+        notify(method === "gcash" ? "Enter a valid GCash mobile number." : "Enter a valid PayMaya email or mobile number.");
+        $("#checkoutWalletAccount").focus();
+        return false;
+      }
+      if ((method === "gcash" || method === "maya" || method === "card") && !$("#checkoutPaymentAuthorized").checked) {
+        notify("Confirm the simulated payment authorization to continue.");
+        return false;
+      }
+      if (method === "cod" && !$("#checkoutCodConfirmed").checked) {
+        notify("Confirm that you want to place this Cash on Delivery order.");
+        return false;
+      }
+      if (savedCard && !validExpiry(activeSavedPayment.card_expiry)) {
+        notify("Your saved card has expired. Enter a different card.");
+        return false;
+      }
+    }
+    if (step === 4 && $("#checkoutPayment").value === "card" && !activeSavedPayment) {
       var number = $("#checkoutCardNumber").value.replace(/\D/g, ""),
         expiry = $("#checkoutCardExpiry").value,
         cvv = $("#checkoutCardCvv").value;
@@ -249,18 +362,86 @@
     }
     return sum % 10 === 0;
   }
+  function validExpiry(expiry) {
+    var match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(String(expiry || "")),
+      now = new Date();
+    return Boolean(match && (2000 + Number(match[2]) > now.getFullYear() ||
+      (2000 + Number(match[2]) === now.getFullYear() && Number(match[1]) > now.getMonth() + 1)));
+  }
   function refreshPaymentOptions() {
     var country = selectedCountry(),
       currency = selectedCurrency(),
+      current = $("#checkoutPayment").value,
       options = country === "PH"
         ? [["gcash", "GCash"], ["maya", "PayMaya"], ["cod", "Cash on Delivery"], ["card", "Card"]]
         : [["maya", "PayMaya"], ["card", "Card"]];
     $("#checkoutPayment").innerHTML = options.map(function (item) { return '<option value="' + item[0] + '">' + item[1] + "</option>"; }).join("");
+    $("#checkoutPayment").value = options.some(function (item) { return item[0] === current; }) ? current : options[0][0];
     $("#checkoutFee").textContent = money(fee(), currency);
-    $("#checkoutCardFields").hidden = $("#checkoutPayment").value !== "card";
-    $("#checkoutCardNumber").required = $("#checkoutPayment").value === "card";
-    $("#checkoutCardExpiry").required = $("#checkoutPayment").value === "card";
-    $("#checkoutCardCvv").required = $("#checkoutPayment").value === "card";
+    updatePaymentFields();
+  }
+  function updatePaymentFields() {
+    var method = $("#checkoutPayment").value,
+      isWallet = method === "gcash" || method === "maya",
+      isCard = method === "card",
+      isDigital = isWallet || isCard,
+      savedSelect = $("#checkoutSavedPayment"),
+      previousSavedId = savedSelect.value,
+      available = savedPaymentMethods.filter(function (payment) { return payment.method === method; });
+    savedSelect.replaceChildren();
+    var newOption = document.createElement("option");
+    newOption.value = "";
+    newOption.textContent = "Enter payment details";
+    savedSelect.appendChild(newOption);
+    available.forEach(function (payment) {
+      var option = document.createElement("option");
+      option.value = String(payment.id);
+      option.textContent = payment.method === "card"
+        ? payment.card_brand + " •••• " + payment.card_last4
+        : payment.method === "gcash" ? "GCash saved mobile" : "PayMaya saved account";
+      savedSelect.appendChild(option);
+    });
+    savedSelect.value = available.some(function (payment) { return String(payment.id) === previousSavedId; })
+      ? previousSavedId
+      : "";
+    activeSavedPayment = available.find(function (payment) {
+      return String(payment.id) === savedSelect.value;
+    }) || null;
+    if (method === "maya" && activeSavedPayment) {
+      $("#checkoutWalletIdentifierType").value = (activeSavedPayment.account_ref || "").indexOf("@") === -1
+        ? "mobile"
+        : "email";
+    }
+    $("#checkoutSavedPaymentWrap").hidden = available.length === 0;
+    $("#checkoutWalletFields").hidden = !isWallet;
+    var walletIsMobile = method === "gcash" || $("#checkoutWalletIdentifierType").value === "mobile";
+    $("#checkoutWalletIdentifierTypeLabel").hidden = method !== "maya";
+    $("#checkoutWalletAccount").type = walletIsMobile ? "tel" : "text";
+    $("#checkoutWalletAccount").inputMode = walletIsMobile ? "tel" : "email";
+    $("#checkoutWalletAccount").required = isWallet;
+    $("#checkoutWalletAccountLabel").firstChild.textContent = method === "gcash"
+      ? "GCash mobile number"
+      : walletIsMobile ? "PayMaya mobile number" : "PayMaya email address";
+    $("#checkoutCardFields").hidden = !isCard || Boolean(activeSavedPayment);
+    $("#checkoutCardNumber").required = isCard && !activeSavedPayment;
+    $("#checkoutCardExpiry").required = isCard && !activeSavedPayment;
+    $("#checkoutCardCvv").required = isCard && !activeSavedPayment;
+    $("#checkoutSavedCardNote").hidden = !(isCard && activeSavedPayment);
+    if (isCard && activeSavedPayment) {
+      $("#checkoutSavedCardNote").textContent = "Using saved " + activeSavedPayment.card_brand + " •••• " +
+        activeSavedPayment.card_last4 + ". Full card details and security code are not stored.";
+    }
+    $("#checkoutAuthorizeWrap").hidden = !isDigital;
+    $("#checkoutPaymentAuthorized").required = isDigital;
+    $("#checkoutAuthorizeText").textContent = isWallet
+      ? "Simulate signing in and approving this wallet payment"
+      : "I authorize this simulated card payment";
+    $("#checkoutCodWrap").hidden = method !== "cod";
+    $("#checkoutCodConfirmed").required = method === "cod";
+    $("#checkoutSavePaymentWrap").hidden = !isDigital;
+    if (isWallet && activeSavedPayment) {
+      $("#checkoutWalletAccount").value = activeSavedPayment.account_ref || "";
+    }
   }
   var fallbackCities = {
     PH: ["Manila", "Quezon City", "Cebu City", "Davao City", "Makati", "Iloilo City"],
@@ -311,6 +492,7 @@
       '<div class="checkout-total"><span>Subtotal</span><strong>' + money(totals.sub, currency) + "</strong></div>" +
       (totals.discount ? '<div class="checkout-total checkout-discount"><span>Voucher ' + esc(totals.code) + '</span><strong>−' + money(totals.discount, currency) + "</strong></div>" : "") +
       '<div class="checkout-total"><span>Simulated delivery</span><strong>' + money(fee(), currency) + "</strong></div>" +
+      '<div class="checkout-total"><span>Payment method</span><strong>' + esc(paymentLabel($("#checkoutPayment").value)) + "</strong></div>" +
       '<div class="checkout-total checkout-grand"><span>Total</span><strong>' + money(totals.total, currency) + "</strong></div>";
   }
   async function authenticate() {
@@ -346,6 +528,15 @@
         window.location.href = "./account.php";
         return;
       }
+      try {
+        await loadAccountData();
+      } catch (accountError) {
+        accountCsrf = "";
+        savedAddresses = [];
+        savedPaymentMethods = [];
+        hasPreviousOrder = false;
+        notify("Saved checkout details could not be loaded: " + accountError.message);
+      }
       syncUserFields();
       showStep(2);
     } catch (error) {
@@ -353,8 +544,55 @@
       notify(error.message);
     } finally { button.disabled = false; }
   }
+  async function persistAccountData(data) {
+    var jobs = [];
+    if ($("#checkoutSaveAddress").checked) {
+      jobs.push({
+        label: "delivery address",
+        body: {
+          action: "save_address",
+          csrf_token: accountCsrf,
+          recipient: data.full_name,
+          phone: data.phone,
+          line1: data.address,
+          line2: "",
+          city: data.city,
+          province: data.province,
+          postal: data.postal_code,
+          country: countryNames[data.country] || "Philippines",
+        },
+      });
+    }
+    if ($("#checkoutSavePayment").checked && data.payment_method !== "cod") {
+      jobs.push({
+        label: "payment method",
+        body: {
+          action: "save_payment",
+          csrf_token: accountCsrf,
+          method: data.payment_method,
+          account_ref: data.wallet_account,
+          card_brand: data.card_brand,
+          card_last4: data.card_last4,
+          card_expiry: data.card_expiry,
+        },
+      });
+    }
+    for (var i = 0; i < jobs.length; i++) {
+      try {
+        await getJson("./account-data-api.php", {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(jobs[i].body),
+        });
+      } catch (error) {
+        notify("Order placed, but the " + jobs[i].label + " was not saved: " + error.message);
+      }
+    }
+  }
   async function placeOrder() {
     var button = $("#checkoutNext"),
+      method = $("#checkoutPayment").value,
+      savedCard = activeSavedPayment && activeSavedPayment.method === "card",
       data = {
         csrf_token: csrf,
         full_name: $("#checkoutName").value.trim(),
@@ -366,13 +604,17 @@
         postal_code: $("#checkoutPostal").value.trim(),
         address: $("#checkoutAddress").value.trim(),
         notes: $("#checkoutNotes").value.trim(),
-        payment_method: $("#checkoutPayment").value,
-        card_brand: cardBrand($("#checkoutCardNumber").value),
-        card_last4: $("#checkoutCardNumber").value.replace(/\D/g, "").slice(-4),
-        card_expiry: $("#checkoutCardExpiry").value,
+        payment_method: method,
+        wallet_account: method === "gcash" || method === "maya" ? $("#checkoutWalletAccount").value.trim() : "",
+        payment_authorized: method !== "cod" && $("#checkoutPaymentAuthorized").checked,
+        cod_confirmed: method === "cod" && $("#checkoutCodConfirmed").checked,
+        card_brand: savedCard ? activeSavedPayment.card_brand : cardBrand($("#checkoutCardNumber").value),
+        card_last4: savedCard ? activeSavedPayment.card_last4 : $("#checkoutCardNumber").value.replace(/\D/g, "").slice(-4),
+        card_expiry: savedCard ? activeSavedPayment.card_expiry : $("#checkoutCardExpiry").value,
         voucher_code: window.CSSPShop ? window.CSSPShop.totals().code : "",
         items: cart().map(function (item) { return { sku: item.sku, size: item.size, quantity: item.quantity }; }),
       };
+    if (selectedUnits() > 20) return openQuoteForLargeOrder();
     button.disabled = true;
     $("#checkoutError").textContent = "";
     try {
@@ -381,6 +623,7 @@
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      await persistAccountData(data);
       var currentCart = cart(),
         cur = order.currency,
         rawSubtotal = currentCart.reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0),
@@ -406,7 +649,8 @@
         notes: data.notes,
       };
       $("#checkoutReceipt").innerHTML = '<h4>Thank you, ' + esc(data.full_name) + '.</h4><p>Order <strong>' + esc(order.order_no) + '</strong> is confirmed as pending.</p><p>' + esc(data.email) + '<br>' + esc(lastReceipt.ship_to).replace(/\n/g, "<br>") + '</p>' +
-        '<p>Subtotal: ' + money(order.subtotal, cur) + '<br>Voucher: ' + money(order.discount_amount, cur) + '<br>Simulated delivery: ' + money(order.shipping_fee, cur) + '<br><strong>Total: ' + money(order.total, cur) + '</strong></p>' +
+        '<p>Payment method: ' + esc(paymentLabel(data.payment_method)) + '<br>Subtotal: ' + money(order.subtotal, cur) + '<br>Voucher: ' + money(order.discount_amount, cur) + '<br>Simulated delivery: ' + money(order.shipping_fee, cur) + '<br><strong>Total: ' + money(order.total, cur) + '</strong></p>' +
+        (data.payment_method === "cod" ? '<p>Cash payment remains pending until delivery and your confirmation in Account.</p>' : '<p>Payment is simulated; no real charge was made.</p>') +
         (data.notes ? '<p>Message to owner: ' + esc(data.notes) + "</p>" : "");
       if (window.CSSPShop) {
         window.CSSPShop.markUsed(order.voucher_code);
@@ -546,6 +790,7 @@
   });
   $("#checkoutBack").addEventListener("click", function () { showStep(step - 1); });
   $("#checkoutNext").addEventListener("click", function () {
+    if (selectedUnits() > 20) return openQuoteForLargeOrder();
     if (!validateStep()) return;
     if (step === 5) { placeOrder(); return; }
     if (step === 3) refreshPaymentOptions();
@@ -555,7 +800,17 @@
     refreshPaymentOptions();
     loadCities(this.value);
   });
-  $("#checkoutPayment").addEventListener("change", refreshPaymentOptions);
+  $("#checkoutSavedAddress").addEventListener("change", applySavedAddress);
+  $("#checkoutSavedPayment").addEventListener("change", updatePaymentFields);
+  $("#checkoutWalletIdentifierType").addEventListener("change", function () {
+    $("#checkoutWalletAccount").value = "";
+    updatePaymentFields();
+  });
+  $("#checkoutPayment").addEventListener("change", function () {
+    $("#checkoutPaymentAuthorized").checked = false;
+    $("#checkoutCodConfirmed").checked = false;
+    refreshPaymentOptions();
+  });
   $("#checkoutCardNumber").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 19); });
   $("#checkoutCardExpiry").addEventListener("input", function () {
     var value = this.value.replace(/\D/g, "").slice(0, 4);

@@ -3,14 +3,8 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.from((c || document).querySelectorAll(s)); };
 
-  /* =====================================================================
-     DATA LAYER (sample data for now).
-     Field names match the SQL columns you will use:
-       users:       id, full_name, email, role, is_active, is_hidden, created_at, last_login
-       login_logs:  log_id, user_id, email_tried, success, ip_address, logged_at, is_hidden
-     Later, only the load/save functions below need to talk to the database.
-     ===================================================================== */
-  var ME = 4; /* signed-in owner: cannot change own role, deactivate or hide */
+  /* local sample accounts power the dashboard demo */
+  var ME = 4; /* keep the owner account protected */
   var KEY = "cssp-dash-v1";
   var db = {
     users: [
@@ -46,7 +40,7 @@
   }
   load();
 
-  /* ---------- helpers ---------- */
+  /* small helpers for tables, dates, and alerts */
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -82,14 +76,14 @@
   function userById(id) { return db.users.find(function (u) { return u.id === id; }); }
   function validEmail(v) { return /^\S+@\S+\.\S+$/.test(v); }
 
-  /* ---------- theme ---------- */
+  /* keep the dashboard theme in sync with the site */
   var root = document.documentElement;
   $("#themeBtn").onclick = function () {
     var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     window.CSSPSiteState.setTheme(t);
   };
 
-  /* ---------- navigation ---------- */
+  /* switch between dashboard panels */
   var TITLES = { overview: "People & Access", accounts: "User Accounts & Logs", products: "Product Workspace", orders: "Customer Orders", inbox: "Messages & Inbox" };
   var tab = "users";
   function go(view) {
@@ -538,7 +532,7 @@
     });
   }
 
-  /* ---------- overview ---------- */
+  /* show the account and order summary */
   function renderOverview() {
     var U = db.users.filter(function (u) { return !u.is_hidden; });
     var L = db.logs.filter(function (l) { return !l.is_hidden; });
@@ -568,7 +562,7 @@
     $("#attention").innerHTML = html || '<p class="none">All clear.</p>';
   }
 
-  /* ---------- accounts & logs table ---------- */
+  /* show user accounts and sign-in activity */
   function setTab(t) {
     tab = t;
     $$("#tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
@@ -643,7 +637,7 @@
     $("#count").textContent = "Showing " + rows.length + (tab === "users" ? " registered accounts" : " sign-in attempts");
   }
 
-  /* ---------- modal ---------- */
+  /* edit the selected account */
   var onOk = null;
   function openModal(title, desc, html, ok, okLabel, danger) {
     $("#mTitle").textContent = title; $("#mDesc").textContent = desc || "";
@@ -662,7 +656,7 @@
     $$("#mBody [name]").forEach(function (i) { vals[i.name] = i.value.trim(); });
     $$("#mBody .err").forEach(function (x) { x.textContent = ""; });
     var res = onOk(vals);
-    if (res && typeof res === "object") { /* validation errors */
+    if (res && typeof res === "object") { /* show validation errors */
       Object.keys(res).forEach(function (k) { var el = $('#mBody [data-err="' + k + '"]'); if (el) el.textContent = res[k]; });
       return;
     }
@@ -726,7 +720,7 @@
 
   $("#addBtn").onclick = function () { tab === "users" ? userForm(null, true) : logForm(null, true); };
 
-  /* ---------- row actions ---------- */
+  /* handle account row actions */
   $("#tbl tbody").onclick = function (e) {
     var b = e.target.closest("[data-a]"); if (!b) return;
     var id = +b.dataset.id, a = b.dataset.a;
@@ -751,7 +745,7 @@
     if (a === "restore") { rec.is_hidden = 0; save(); toast("Restored"); render(); }
   };
 
-  /* ---------- render ---------- */
+  /* draw the active dashboard view */
   function render() {
     renderOverview();
     renderTable();

@@ -295,7 +295,7 @@
       list.appendChild(empty);
     } else {
       cart.forEach(function (item, index) {
-        itemCount += item.quantity;
+        itemCount += 1;
         if (item.selected !== false) total += item.price * item.quantity;
 
         var productCard = document.querySelector('.product-card[data-sku="' + item.sku + '"]'),

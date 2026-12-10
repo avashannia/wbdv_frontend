@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/db.php';
 
+/* storefront stock comes from the active product catalog */
 try {
     $connection = cssp_db();
     $statement = $connection->query(

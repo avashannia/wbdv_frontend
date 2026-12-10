@@ -117,6 +117,7 @@ CREATE TABLE orders (
   order_no       VARCHAR(20)  NOT NULL,
   user_id        INT UNSIGNED DEFAULT NULL,
   status         ENUM('pending','confirmed','in_production','ready_to_ship','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',
+  payment_status ENUM('pending','simulated_authorized','paid') NOT NULL DEFAULT 'pending',
   currency       CHAR(3)      NOT NULL DEFAULT 'PHP',
   subtotal       DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,

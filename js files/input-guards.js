@@ -25,6 +25,10 @@
       field.tagName === "TEXTAREA";
   }
 
+  function isPhoneField(field) {
+    return field.type === "tel" || /phone|telephone|mobile/i.test(String(field.name || field.id || ""));
+  }
+
   function digitsOnly(value, allowPlus) {
     var raw = String(value || ""),
       digits = raw.replace(/\D/g, "");
@@ -109,8 +113,15 @@
 
   function sanitize(field) {
     var value = field.value;
-    if (field.type === "tel") {
-      field.value = limitText(field, digitsOnly(value, true));
+    if (isPhoneField(field)) {
+      var sanitizedPhone = limitText(field, digitsOnly(value, true));
+      if (value !== sanitizedPhone) {
+        showToast("Phone numbers accept digits only, with an optional leading +.");
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate([45, 30, 45]);
+        }
+      }
+      field.value = sanitizedPhone;
       return;
     }
     if (field.name === "card_expiry") {
@@ -156,7 +167,7 @@
     if (field.type === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       return "Enter a valid email address.";
     }
-    if (field.type === "tel" && value && !/^\+?[0-9]{7,15}$/.test(value)) {
+    if (isPhoneField(field) && value && !/^\+?[0-9]{7,15}$/.test(value)) {
       return "Use 7 to 15 digits with an optional leading +.";
     }
     if (field.name === "postal_code" && value && !/^[0-9]{3,12}$/.test(value)) {

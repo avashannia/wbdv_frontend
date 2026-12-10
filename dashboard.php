@@ -2,6 +2,7 @@
 require_once __DIR__ . '/api/db.php';
 cssp_start_session();
 
+/* only signed-in owners and admins can use this page */
 try {
   $dashboardConnection = cssp_db();
   $dashboardUser = cssp_current_user($dashboardConnection);
@@ -197,7 +198,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
 </div>
 
 <div class="scrim" id="scrim"></div>
-<script src="./js files/input-guards.js?v=2"></script>
+<script src="./js files/input-guards.js?v=3"></script>
 <script src="./js files/dashboard.js?v=6"></script>
 </body>
 </html>

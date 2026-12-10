@@ -3,6 +3,7 @@
 require_once __DIR__ . '/db.php';
 cssp_start_session();
 
+/* create and check the session used by customer and admin pages */
 function cssp_record_login($connection, $userId, $email, $result, $reason)
 {
     $statement = $connection->prepare(

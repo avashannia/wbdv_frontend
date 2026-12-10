@@ -3,6 +3,7 @@
 require_once __DIR__ . '/db.php';
 cssp_start_session();
 
+/* check and save customer orders on the server */
 function cssp_order_size($type, $size)
 {
     if ($type === 'Shoes') {
@@ -49,7 +50,7 @@ function cssp_orders_for_account($connection, $userId = null)
 {
     $userFilter = $userId === null ? '' : 'WHERE o.user_id = :user_id';
     $sql =
-        'SELECT o.id, o.order_no, o.status, o.currency, o.subtotal, o.discount_amount,
+        'SELECT o.id, o.order_no, o.status, o.payment_status, o.currency, o.subtotal, o.discount_amount,
                 o.voucher_code, o.shipping_fee, o.payment_method, o.card_brand, o.card_last4,
                 o.card_expiry, o.total,
                 o.contact_name, o.contact_email, o.contact_phone, o.shipping_address, o.notes,
@@ -69,8 +70,10 @@ function cssp_orders_for_account($connection, $userId = null)
         $id = (int) $row['id'];
         if (!isset($orders[$id])) {
             $orders[$id] = array(
+                'id' => $id,
                 'order_no' => $row['order_no'],
                 'status' => $row['status'],
+                'payment_status' => $row['payment_status'],
                 'currency' => $row['currency'],
                 'subtotal' => (float) $row['subtotal'],
                 'discount_amount' => (float) $row['discount_amount'],
@@ -129,6 +132,27 @@ try {
 
     $data = cssp_json_input();
     cssp_require_csrf($data);
+    if (isset($data['action']) && $data['action'] === 'confirm_cod') {
+        $orderNo = isset($data['order_no']) && is_string($data['order_no'])
+            ? trim($data['order_no'])
+            : '';
+        $orderQuery = $connection->prepare(
+            'SELECT id, status, payment_method, payment_status FROM orders
+             WHERE order_no = :order_no AND user_id = :user_id LIMIT 1'
+        );
+        $orderQuery->execute(array('order_no' => $orderNo, 'user_id' => (int) $user['id']));
+        $order = $orderQuery->fetch();
+        if (!$order || $order['payment_method'] !== 'cod' || $order['status'] !== 'delivered') {
+            cssp_json_response(409, array('error' => 'Only delivered Cash on Delivery orders can be confirmed.'));
+        }
+        if ($order['payment_status'] !== 'paid') {
+            $connection->prepare(
+                'UPDATE orders SET payment_status = \'paid\' WHERE id = :id AND payment_status = \'pending\''
+            )->execute(array('id' => (int) $order['id']));
+        }
+        cssp_json_response(200, array('payment_status' => 'paid'));
+    }
+
     $phone = isset($data['phone']) && is_string($data['phone']) ? trim($data['phone']) : '';
     $contactName = isset($data['full_name']) && is_string($data['full_name']) ? trim($data['full_name']) : '';
     $contactEmail = isset($data['email']) && is_string($data['email']) ? strtolower(trim($data['email'])) : '';
@@ -145,6 +169,11 @@ try {
     $cardBrandInput = isset($data['card_brand']) && is_string($data['card_brand']) ? $data['card_brand'] : '';
     $cardLast4Input = isset($data['card_last4']) && is_string($data['card_last4']) ? $data['card_last4'] : '';
     $cardExpiry = isset($data['card_expiry']) && is_string($data['card_expiry']) ? trim($data['card_expiry']) : '';
+    $walletAccount = isset($data['wallet_account']) && is_string($data['wallet_account'])
+        ? trim($data['wallet_account'])
+        : '';
+    $paymentAuthorized = isset($data['payment_authorized']) && $data['payment_authorized'] === true;
+    $codConfirmed = isset($data['cod_confirmed']) && $data['cod_confirmed'] === true;
     $items = isset($data['items']) && is_array($data['items']) ? $data['items'] : array();
 
     if (strlen($contactName) < 2 || strlen($contactName) > 120 ||
@@ -171,6 +200,9 @@ try {
     $cardLast4 = null;
     $storedCardExpiry = null;
     if ($paymentMethod === 'card') {
+        if (!$paymentAuthorized) {
+            cssp_json_response(422, array('error' => 'Confirm the simulated card payment before placing the order.'));
+        }
         if (!in_array($cardBrandInput, array('Visa', 'Mastercard', 'Card'), true) ||
             !preg_match('/^[0-9]{4}$/', $cardLast4Input) ||
             !preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2})$/', $cardExpiry, $expiryParts)) {
@@ -184,12 +216,22 @@ try {
         $cardBrand = $cardBrandInput;
         $cardLast4 = $cardLast4Input;
         $storedCardExpiry = $cardExpiry;
+    } elseif ($paymentMethod === 'gcash' || $paymentMethod === 'maya') {
+        $validWallet = $paymentMethod === 'gcash'
+            ? preg_match('/^\+?[0-9]{7,15}$/', $walletAccount)
+            : (preg_match('/^\+?[0-9]{7,15}$/', $walletAccount) || filter_var($walletAccount, FILTER_VALIDATE_EMAIL));
+        if (!$validWallet || !$paymentAuthorized) {
+            cssp_json_response(422, array('error' => 'Enter a valid wallet account and confirm the simulated authorization.'));
+        }
+    } elseif ($paymentMethod === 'cod' && !$codConfirmed) {
+        cssp_json_response(422, array('error' => 'Confirm this Cash on Delivery order before placing it.'));
     }
     if (!$items || count($items) > 40) {
         cssp_json_response(422, array('error' => 'Your cart is empty or has too many different items.'));
     }
 
     $requested = array();
+    $totalQuantity = 0;
     foreach ($items as $item) {
         if (!is_array($item)) {
             cssp_json_response(422, array('error' => 'One or more cart items are invalid. Review your cart and try again.'));
@@ -202,6 +244,10 @@ try {
             : false;
         if (!preg_match('/^[A-Z]{3}-PR[0-9]{1,2}$/', $sku) || !$quantity || $quantity < 1 || $quantity > 999) {
             cssp_json_response(422, array('error' => 'One or more cart items are invalid. Review your cart and try again.'));
+        }
+        $totalQuantity += $quantity;
+        if ($totalQuantity > 20) {
+            cssp_json_response(422, array('error' => 'Online orders are limited to 20 units. Request a quote for orders of 21 or more.'));
         }
         $key = $sku . '|' . $size;
         if (!isset($requested[$key])) {
@@ -282,15 +328,16 @@ try {
     $shippingAddress = $address . "\n" . $city . ', ' . $province . ' ' . $postal . "\n" . $countryInfo[1];
 
     $connection->prepare(
-        'INSERT INTO orders (order_no, user_id, status, currency, subtotal, discount_amount, voucher_code,
+        'INSERT INTO orders (order_no, user_id, status, payment_status, currency, subtotal, discount_amount, voucher_code,
                              shipping_fee, total, payment_method, card_brand, card_last4, card_expiry,
                              contact_name, contact_email, contact_phone, shipping_address, notes)
-         VALUES (:order_no, :user_id, \'pending\', :currency, :subtotal, :discount, :voucher,
+         VALUES (:order_no, :user_id, \'pending\', :payment_status, :currency, :subtotal, :discount, :voucher,
                  :shipping_fee, :total, :payment_method, :card_brand, :card_last4, :card_expiry,
                  :contact_name, :contact_email, :phone, :address, :notes)'
     )->execute(array(
         'order_no' => $orderNo,
         'user_id' => (int) $user['id'],
+        'payment_status' => $paymentMethod === 'cod' ? 'pending' : 'simulated_authorized',
         'currency' => $currency,
         'subtotal' => $subtotal,
         'discount' => $discount,
@@ -362,6 +409,7 @@ try {
     cssp_json_response(201, array(
         'order_no' => $orderNo,
         'status' => 'pending',
+        'payment_status' => $paymentMethod === 'cod' ? 'pending' : 'simulated_authorized',
         'currency' => $currency,
         'subtotal' => $subtotal,
         'discount_amount' => $discount,

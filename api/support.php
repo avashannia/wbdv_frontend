@@ -3,6 +3,7 @@
 require_once __DIR__ . '/db.php';
 cssp_start_session();
 
+/* customer notes and admin replies share this inbox */
 function cssp_support_admin($connection)
 {
     $user = cssp_current_user($connection);
@@ -103,6 +104,9 @@ try {
         $name = $user ? trim($user['full_name']) : (isset($data['name']) ? trim((string) $data['name']) : '');
         $email = $user ? strtolower(trim($user['email'])) : (isset($data['email']) ? strtolower(trim((string) $data['email'])) : '');
         $rating = isset($data['rating']) && $data['rating'] !== '' ? filter_var($data['rating'], FILTER_VALIDATE_INT) : null;
+        $orderId = isset($data['order_id']) && $data['order_id'] !== ''
+            ? filter_var($data['order_id'], FILTER_VALIDATE_INT)
+            : null;
         $allowed = array('quote', 'concern', 'feedback', 'contact');
         if (!in_array($category, $allowed, true) ||
             strlen($subject) < 3 || strlen($subject) > 160 ||
@@ -120,15 +124,40 @@ try {
         if (!$user && $category === 'feedback') {
             cssp_json_response(401, array('error' => 'Sign in to send rated feedback.'));
         }
+        if ($orderId === false || ($category !== 'feedback' && $orderId !== null)) {
+            cssp_json_response(422, array('error' => 'Order ratings must be attached to a valid delivered order.'));
+        }
+        if ($orderId !== null) {
+            if (!$user || $user['role'] !== 'customer') {
+                cssp_json_response(403, array('error' => 'A customer account is required to rate an order.'));
+            }
+            $eligible = $connection->prepare(
+                'SELECT id FROM orders
+                 WHERE id = :order_id AND user_id = :user_id AND status = \'delivered\' LIMIT 1'
+            );
+            $eligible->execute(array('order_id' => (int) $orderId, 'user_id' => (int) $user['id']));
+            if (!$eligible->fetch()) {
+                cssp_json_response(409, array('error' => 'You can rate an order after it is marked delivered.'));
+            }
+            $existingRating = $connection->prepare(
+                'SELECT id FROM support_tickets
+                 WHERE order_id = :order_id AND user_id = :user_id AND category = \'feedback\' LIMIT 1'
+            );
+            $existingRating->execute(array('order_id' => (int) $orderId, 'user_id' => (int) $user['id']));
+            if ($existingRating->fetch()) {
+                cssp_json_response(409, array('error' => 'You have already rated this order.'));
+            }
+        }
 
         $connection->beginTransaction();
         $insert = $connection->prepare(
             'INSERT INTO support_tickets
-                (user_id, category, subject, contact_name, contact_email, rating)
-             VALUES (:user_id, :category, :subject, :name, :email, :rating)'
+                (user_id, order_id, category, subject, contact_name, contact_email, rating)
+             VALUES (:user_id, :order_id, :category, :subject, :name, :email, :rating)'
         );
         $insert->execute(array(
             'user_id' => $user ? (int) $user['id'] : null,
+            'order_id' => $orderId === null ? null : (int) $orderId,
             'category' => $category,
             'subject' => $subject,
             'name' => $name,

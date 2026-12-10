@@ -1,10 +1,6 @@
 <?php
 /*
- * Finds the logged-in customer in $_SESSION no matter which key names your login code uses.
- * Used by index.php (account icon + greeting) and account.php.
- *
- * Returns ['key' => id/email/name, 'name' => display name, 'email' => email]  or  null when logged out.
- * Not sure what your login saves? Open whoami.php on localhost after logging in.
+ * read the signed-in customer from supported session fields
  */
 if (!function_exists('cssp_session_user')) {
     function cssp_session_user(): ?array

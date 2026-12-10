@@ -45,6 +45,37 @@
   min-height: 82px;
   resize: none;
 }
+.checkout-step [hidden] {
+  display: none !important;
+}
+.checkout-step label.checkout-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.checkout-step .checkout-check input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--pine);
+}
+.checkout-wallet-fields {
+  display: grid;
+  gap: 12px;
+}
+.checkout-saved-card {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
 .checkout-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

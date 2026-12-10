@@ -1905,11 +1905,35 @@ footer {
   margin: 0;
 }
 .ci-select input {
-  width: 15px;
-  height: 15px;
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
   margin: 0;
-  accent-color: var(--pine);
+  border: 1.5px solid var(--pine);
+  border-radius: 50%;
+  background: var(--panel);
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.ci-select input:checked {
+  border-color: var(--pine);
+  background: var(--pine);
+}
+.ci-select input:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+}
+.ci-select input:focus-visible {
+  outline: 3px solid rgba(31, 83, 56, 0.3);
+  outline-offset: 2px;
 }
 .ci:has(.ci-select input:not(:checked)) {
   opacity: 0.62;

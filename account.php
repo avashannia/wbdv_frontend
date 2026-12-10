@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/account_data.php';
 
-/* ---------- must be logged in ---------- */
+/* keep private account details behind the customer session */
 $who = cssp_identity();
 if ($who === null) {
     $sep = strpos(CSSP_LOGIN_URL, '?') !== false ? '&' : '?';
@@ -46,6 +46,23 @@ function ac_initials(string $name): string
 function ac_price(float $n): string
 {
     return '<span data-php="' . h(number_format($n, 2, '.', '')) . '">' . h(cssp_money($n)) . '</span>';
+}
+
+function ac_payment_summary(array $method): string
+{
+    if ($method['method'] === 'card') {
+        return trim((string) $method['card_brand']) . ' ·•••• ' . (string) $method['card_last4']
+            . ((string) $method['card_expiry'] !== '' ? ' · Expires ' . (string) $method['card_expiry'] : '');
+    }
+    $account = (string) $method['account_ref'];
+    if (strpos($account, '@') !== false) {
+        list($local, $domain) = explode('@', $account, 2);
+        $account = substr($local, 0, 1) . str_repeat('*', max(3, strlen($local) - 1)) . '@' . $domain;
+    } else {
+        $digits = preg_replace('/\D/', '', $account) ?? '';
+        $account = '•••• ' . substr($digits, -4);
+    }
+    return $account;
 }
 
 /** One labelled input. $o: type, error, wide, attrs[] */
@@ -143,7 +160,15 @@ function ac_order(array $o, string $csrf, bool $open = false): string
         $meta[] = ['Tracking no.', (string) $o['tracking_no']];
     }
     if ($o['payment'] !== '') {
-        $meta[] = ['Payment', (string) $o['payment']];
+        $paymentLabel = (string) $o['payment'];
+        if ($paymentLabel === 'Cash on Delivery' && ($o['payment_status'] ?? 'pending') !== 'paid') {
+            $paymentLabel .= ' · awaiting confirmation';
+        } elseif (($o['payment_status'] ?? '') === 'simulated_authorized') {
+            $paymentLabel .= ' · simulated authorization';
+        } elseif (($o['payment_status'] ?? '') === 'paid') {
+            $paymentLabel .= ' · confirmed';
+        }
+        $meta[] = ['Payment', $paymentLabel];
     }
     if ($meta) {
         $h .= '<dl class="ac-meta">';
@@ -179,6 +204,12 @@ function ac_order(array $o, string $csrf, bool $open = false): string
     $h .= '<div class="ac-actions">'
         . '<button type="button" class="pill o" data-print><i class="fa-solid fa-print"></i> Print receipt</button>'
         . '<a class="pill o" href="mailto:hello@example.com?subject=' . rawurlencode('Question about order ' . $o['order_no']) . '"><i class="fa-solid fa-envelope"></i> Ask about this order</a>';
+    if ($status === 'delivered' && ($o['payment'] ?? '') === 'Cash on Delivery' && ($o['payment_status'] ?? 'pending') === 'pending' && !empty($o['api'])) {
+        $h .= '<button type="button" class="pill" data-confirm-cod="' . h($o['order_no']) . '"><i class="fa-solid fa-circle-check"></i> Confirm cash payment received</button>';
+    }
+    if ($status === 'delivered' && !empty($o['api'])) {
+        $h .= '<div class="ac-order-feedback" data-order-feedback="' . (int) $o['id'] . '" data-order-number="' . h($o['order_no']) . '"></div>';
+    }
     if (in_array($status, ['placed', 'confirmed'], true) && empty($o['api'])) {
         $h .= '<form method="post" action="account.php#orders" data-confirm="Cancel order ' . h($o['order_no']) . '? This cannot be undone.">'
             . '<input type="hidden" name="csrf" value="' . h($csrf) . '"><input type="hidden" name="action" value="cancel_order">'
@@ -341,6 +372,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $addresses = cssp_addresses($who['key']);
 $orders = cssp_orders($who);
+$savedPayments = cssp_saved_payment_methods($who['key']);
 
 /* ---------- numbers for the header ---------- */
 $inProgress = 0;
@@ -794,6 +826,24 @@ $logoutOk = !$who['demo'];
                         <div class="ac-actions"><button class="pill" type="submit"><i
                                     class="fa-solid fa-floppy-disk"></i> Save notifications</button></div>
                     </form>
+
+                    <div class="ac-card">
+                        <div class="ac-card-h">
+                            <h2>Saved simulation payment methods</h2>
+                            <span class="ac-count"><?= count($savedPayments) ?> saved</span>
+                        </div>
+                        <p class="ac-muted">Only wallet identifiers and masked card details are kept. Passwords, PINs, OTPs, full card numbers and security codes are never stored.</p>
+                        <?php if ($savedPayments): ?>
+                            <ul class="ac-saved-payments">
+                                <?php foreach ($savedPayments as $method):
+                                    $methodName = ['gcash' => 'GCash', 'maya' => 'PayMaya', 'card' => 'Card'][$method['method']] ?? ucfirst($method['method']); ?>
+                                    <li><span><b><?= h($methodName) ?></b><small><?= h(ac_payment_summary($method)) ?></small></span><i class="fa-solid fa-shield-halved" aria-label="Masked simulation data"></i></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p class="ac-muted">Your saved methods will appear here after you choose to save one during checkout.</p>
+                        <?php endif; ?>
+                    </div>
 
                     <div class="ac-card">
                         <div class="ac-card-h">

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- product listings and the shared cart start here -->
 <html lang="en" data-theme="light"> 
     
     <head>
@@ -14,8 +15,8 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
         <link rel="stylesheet" href="./css files/products_style.css?v=15">
-        <link rel="stylesheet" href="./css files/style.css?v=9">
-        <link rel="stylesheet" href="./css files/checkout-modal.css?v=2">
+        <link rel="stylesheet" href="./css files/style.css?v=10">
+        <link rel="stylesheet" href="./css files/checkout-modal.css?v=3">
 
         <!-- ===== FontAwesome for icons ===== -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -839,11 +840,11 @@
 
         <div id="toastContainer"></div>
 
-        <script src="./js files/input-guards.js?v=2"></script>
-        <script src="js files/products_script.js?v=19"></script>
+        <script src="./js files/input-guards.js?v=3"></script>
+        <script src="js files/products_script.js?v=20"></script>
         <script src="./js files/shop-core.js"></script>
         <script src="./js files/cart-extras.js?v=4"></script>
         <script src="./js files/receipt.js"></script>
-        <script src="./js files/checkout-modal.js?v=2"></script>
+        <script src="./js files/checkout-modal.js?v=4"></script>
     </body>
 </html>

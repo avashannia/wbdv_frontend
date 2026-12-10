@@ -3,6 +3,7 @@
 require_once __DIR__ . '/db.php';
 cssp_start_session();
 
+/* check admin access before changing store data */
 function cssp_admin_user($connection)
 {
     $user = cssp_current_user($connection);
