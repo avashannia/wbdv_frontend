@@ -23,7 +23,10 @@ header('Cache-Control: no-store');
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Checkout | CSSP Garments Trading</title>
+    
+    <title>CSSP Garments Trading</title>
+    <link rel="icon" href="./assets/logo.png" />
+
     <script src="./js files/site_state.js?v=1"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">

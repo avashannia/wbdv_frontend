@@ -18,6 +18,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>CSSP Garments Trading</title>
+    <link rel="icon" href="./assets/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <script src="<?= cssp_asset('./js files/site_state.js') ?>"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap"
