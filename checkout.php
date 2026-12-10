@@ -28,7 +28,7 @@ header('Cache-Control: no-store');
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css files/style.css?v=7">
-    <link rel="stylesheet" href="./css files/checkout.css?v=1">
+    <link rel="stylesheet" href="./css files/checkout.css?v=2">
 </head>
 <body class="checkout-body">
     <main class="checkout-page" id="checkoutPage"

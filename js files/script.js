@@ -155,48 +155,55 @@
   });
 
   /* ---- Scroll: navbar shrink, back-to-top, progress bar, scroll-fill statement ---- */
-  var fillParts = [];
-  Array.prototype.slice.call($("#fillText").childNodes).forEach(function (nd) {
-    if (nd.nodeType === 3)
-      nd.textContent
-        .split(/\s+/)
-        .filter(Boolean)
-        .forEach(function (w) {
-          fillParts.push('<span class="w">' + w + "</span>");
-        });
-    else if (nd.nodeType === 1) {
-      nd.classList.add("w"); /* image chips fade in with the words */
-      fillParts.push(nd.outerHTML);
-    }
-  });
-  $("#fillText").innerHTML = fillParts.join(" ");
-  var spans = $$("#fillText .w"),
-    fillEl = $("#fillText"),
+  var fillText = $("#fillText"),
     fillIn = $(".fill-in"),
-    sec = $(".fill");
+    sec = $(".fill"),
+    spans = [];
+  if (fillText && fillIn && sec) {
+    var fillParts = [];
+    Array.prototype.slice.call(fillText.childNodes).forEach(function (nd) {
+      if (nd.nodeType === 3)
+        nd.textContent
+          .split(/\s+/)
+          .filter(Boolean)
+          .forEach(function (w) {
+            fillParts.push('<span class="w">' + w + "</span>");
+          });
+      else if (nd.nodeType === 1) {
+        nd.classList.add("w");
+        fillParts.push(nd.outerHTML);
+      }
+    });
+    fillText.innerHTML = fillParts.join(" ");
+    spans = $$("#fillText .w");
+  }
   function onScroll() {
     var h = root.scrollHeight - innerHeight;
     nav.classList.toggle("scrolled", scrollY > 10);
-    $("#toTop").classList.toggle("show", scrollY > 500);
-    $("#prog").style.width = (scrollY / h) * 100 + "%";
-    /* statement: starts once the whole paragraph is on screen, first word first, and is fully lit with a short hold before it unpins */
-    var r = sec.getBoundingClientRect(),
-      pin =
-        r.height -
-        parseFloat(getComputedStyle(sec).paddingBottom) -
-        fillIn.offsetHeight,
-      st = innerHeight * 0.7,
-      en = innerHeight * 0.26 - pin * 0.8,
-      k = Math.min(Math.max((st - r.top) / (st - en), 0), 1);
-    spans.forEach(function (s, i) {
-      s.classList.toggle("on", i < Math.ceil(k * spans.length));
-    });
-    fillIn.classList.toggle("done", k >= 0.98);
+    var toTop = $("#toTop"),
+      progress = $("#prog");
+    if (toTop) toTop.classList.toggle("show", scrollY > 500);
+    if (progress && h > 0) progress.style.width = (scrollY / h) * 100 + "%";
+    if (fillText && fillIn && sec) {
+      var r = sec.getBoundingClientRect(),
+        pin =
+          r.height -
+          parseFloat(getComputedStyle(sec).paddingBottom) -
+          fillIn.offsetHeight,
+        st = innerHeight * 0.7,
+        en = innerHeight * 0.26 - pin * 0.8,
+        k = Math.min(Math.max((st - r.top) / (st - en), 0), 1);
+      spans.forEach(function (s, i) {
+        s.classList.toggle("on", i < Math.ceil(k * spans.length));
+      });
+      fillIn.classList.toggle("done", k >= 0.98);
+    }
     closeDD();
   }
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  $("#toTop").onclick = function () {
+  var toTopButton = $("#toTop");
+  if (toTopButton) toTopButton.onclick = function () {
     try {
       scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -378,6 +385,7 @@
     undoT;
   function showUndo() {
     var u = $("#undo");
+    if (!u) return;
     clearTimeout(undoT);
     if (!undoStack.length) {
       u.hidden = true;
@@ -420,7 +428,8 @@
       showUndo();
     }
   };
-  $("#undoBtn").onclick = function () {
+  var undoButton = $("#undoBtn");
+  if (undoButton) undoButton.onclick = function () {
     var r = undoStack.pop();
     if (!r) return;
     cart.splice(Math.min(r.index, cart.length), 0, r.item);
@@ -467,15 +476,18 @@
       '">Add to cart</button></div></div>'
     );
   }).join("");
-  $("#mrq").innerHTML = '<div class="trk">' + tiles + tiles + "</div>";
-  $("#mrq").onclick = function (e) {
-    var b = e.target.closest("[data-add]");
-    if (b) {
-      var index = Number(b.dataset.add),
-        choice = $('[data-size-choice="' + index + '"]', b.closest(".mt"));
-      add(index, choice && choice.value);
-    }
-  };
+  var productMarquee = $("#mrq");
+  if (productMarquee) {
+    productMarquee.innerHTML = '<div class="trk">' + tiles + tiles + "</div>";
+    productMarquee.onclick = function (e) {
+      var b = e.target.closest("[data-add]");
+      if (b) {
+        var index = Number(b.dataset.add),
+          choice = $('[data-size-choice="' + index + '"]', b.closest(".mt"));
+        add(index, choice && choice.value);
+      }
+    };
+  }
 
   /* ---- Overlays: drawer, modals, search, Esc ---- */
   function closeAll() {
@@ -499,7 +511,10 @@
   function openOv(el) {
     closeAll();
     el.classList.add("open");
-    if (el.id === "drawer") $("#cartScrim").classList.add("open");
+    if (el.id === "drawer") {
+      var scrim = $("#cartScrim");
+      if (scrim) scrim.classList.add("open");
+    }
     if (el.id === "search") placeSearch();
     var f = $("input", el);
     if (f)
@@ -750,7 +765,8 @@
     "2XL": "50–52",
     "3XL": "54–56",
   };
-  $("#sizes").onclick = function (e) {
+  var sizePreview = $("#sizes");
+  if (sizePreview) sizePreview.onclick = function (e) {
     var b = e.target.closest("button");
     if (!b) return;
     $$("#sizes button").forEach(function (x) {
@@ -759,7 +775,8 @@
     $("#sizeOut").textContent =
       "Size " + b.textContent + " · chest " + CHEST[b.textContent] + " in";
   };
-  $("#tagIn").oninput = function () {
+  var tagInput = $("#tagIn");
+  if (tagInput) tagInput.oninput = function () {
     $("#tagOut").textContent = this.value.toUpperCase() || "YOUR NAME";
   };
 

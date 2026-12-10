@@ -586,7 +586,7 @@
         <div id="toastContainer"></div>
 
 
-        <script src="./js files/script.js?v=6"></script>
+        <script src="./js files/script.js?v=7"></script>
         <script src="./js files/aboutus_script.js"></script>
 
         
