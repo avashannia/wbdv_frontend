@@ -1,68 +1,26 @@
-/* Page guard, scroll progress & navbar scroll pill */
 (function () {
   "use strict";
 
-  function ensureEl(id, tag, attrs) {
-    var existing = document.getElementById(id);
-    if (existing) return existing;
-    var el = document.createElement(tag);
-    el.id = id;
-    if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        el.setAttribute(k, attrs[k]);
-      });
-    }
-    el.style.display = "none";
-    document.body.appendChild(el);
-    return el;
-  }
+  var $ = function (selector, context) {
+    return (context || document).querySelector(selector);
+  };
+  var $$ = function (selector, context) {
+    return Array.prototype.slice.call(
+      (context || document).querySelectorAll(selector),
+    );
+  };
 
-  if (!document.querySelector(".fill")) {
-    var fillSec = document.createElement("div");
-    fillSec.className = "fill";
-    fillSec.style.display = "none";
-    var fillIn = document.createElement("div");
-    fillIn.className = "fill-in";
-    var fillText = document.createElement("p");
-    fillText.id = "fillText";
-    fillIn.appendChild(fillText);
-    fillSec.appendChild(fillIn);
-    document.body.appendChild(fillSec);
-  }
-
-  ensureEl("mrq", "div");
-  ensureEl("sizes", "div");
-  ensureEl("tagIn", "input", { type: "hidden" });
-
-  var navEl = document.getElementById("nav");
-  var progEl = document.getElementById("prog");
-
-  function syncOnScroll() {
-    if (navEl) {
-      navEl.classList.toggle("scrolled", window.scrollY > 10);
-    }
-    if (progEl) {
-      var doc = document.documentElement;
-      var scrollable = doc.scrollHeight - window.innerHeight;
-      progEl.style.width = (scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0) + "%";
-    }
-  }
-
-  syncOnScroll();
-  window.addEventListener("scroll", syncOnScroll, { passive: true });
-})();
-
-document.addEventListener("DOMContentLoaded", function () {
-  "use strict";
-
-  /* 1. Showcase slides & stacked words */
-  var showcaseSlides = document.querySelectorAll(".ab-showcase-slides img.slot");
-  var showcaseWords = document.querySelectorAll(".ab-stack-words span");
+  /* =========================================
+     1. SHOWCASE SLIDES & STACKED WORDS (#manifesto)
+     ========================================= */
+  var showcaseSlides = $$(".ab-showcase-slides img.slot");
+  var showcaseWords = $$(".ab-stack-words span");
 
   if (showcaseSlides.length > 0 && showcaseWords.length === showcaseSlides.length) {
     var slideIdx = 0;
 
     function setShowcaseSlide(nextIdx) {
+      if (nextIdx === slideIdx) return;
       showcaseSlides[slideIdx].classList.remove("active");
       showcaseWords[slideIdx].classList.remove("active");
       slideIdx = nextIdx;
@@ -70,7 +28,9 @@ document.addEventListener("DOMContentLoaded", function () {
       showcaseWords[slideIdx].classList.add("active");
     }
 
-    var showcaseTimer = setInterval(function () {
+    showcaseWords[0].classList.add("active");
+
+    var showcaseTimer = window.setInterval(function () {
       setShowcaseSlide((slideIdx + 1) % showcaseSlides.length);
     }, 4200);
 
@@ -79,50 +39,141 @@ document.addEventListener("DOMContentLoaded", function () {
         setShowcaseSlide(idx);
       });
       word.addEventListener("click", function () {
-        clearInterval(showcaseTimer);
+        window.clearInterval(showcaseTimer);
         setShowcaseSlide(idx);
       });
     });
   }
 
-  /* 2. Makers auto-slideshow (no buttons/dots) */
-  var carousel = document.querySelector("[data-makers-slideshow]");
-  if (carousel) {
-    var slides = Array.from(carousel.querySelectorAll(".ab-makers-slide"));
-    if (slides.length > 1) {
-      var currentIndex = slides.findIndex(function (slide) {
+  /* =========================================
+     2. MAKERS SLIDESHOW (#makers)
+     ========================================= */
+  var reel = $(".about-page [data-makers-slideshow]");
+  if (reel) {
+    var slides = $$(".ab-ppl-aes-slide, .ab-makers-slide", reel);
+    var dots = $$("[data-aes-dot]", reel);
+    var labelEl = $("[data-aes-label]", reel);
+    var prevBtn = $("[data-aes-prev]", reel);
+    var nextBtn = $("[data-aes-next]", reel);
+
+    if (slides.length > 0) {
+      var idx = slides.findIndex(function (slide) {
         return slide.classList.contains("is-active");
       });
-      if (currentIndex < 0) currentIndex = 0;
+      if (idx < 0) idx = 0;
+      var timer = null;
 
-      setInterval(function () {
-        currentIndex = (currentIndex + 1) % slides.length;
+      function renderSlide(next) {
+        idx = (next + slides.length) % slides.length;
         slides.forEach(function (slide, i) {
-          slide.classList.toggle("is-active", i === currentIndex);
+          slide.classList.toggle("is-active", i === idx);
         });
-      }, 3800);
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle("is-active", i === idx);
+        });
+        var active = slides[idx];
+        if (labelEl && active) {
+          labelEl.textContent = active.getAttribute("data-aes-caption") || "";
+        }
+      }
+
+      function startAuto() {
+        window.clearInterval(timer);
+        if (slides.length > 1) {
+          timer = window.setInterval(function () {
+            renderSlide(idx + 1);
+          }, 3800);
+        }
+      }
+
+      dots.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+          var target = parseInt(dot.getAttribute("data-aes-dot"), 10);
+          if (!isNaN(target)) {
+            renderSlide(target);
+            startAuto();
+          }
+        });
+      });
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+          renderSlide(idx - 1);
+          startAuto();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          renderSlide(idx + 1);
+          startAuto();
+        });
+      }
+
+      renderSlide(idx);
+      startAuto();
     }
   }
 
-  /* 3. Locations scroll animation */
-  var locSection = document.querySelector("[data-locations-reveal]");
+  /* =========================================
+     3. LOCATIONS SCROLL REVEAL (#locations)
+     ========================================= */
+  var locSection = $(
+    ".about-page .ab-locations-section, #locations, [data-locations-reveal]",
+  );
   if (locSection) {
+    if (locSection.hasAttribute("data-locations-reveal")) {
+      if (!("IntersectionObserver" in window)) {
+        locSection.classList.add("is-visible");
+      } else {
+        var sectionObserver = new IntersectionObserver(
+          function (entries, obs) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.18 },
+        );
+        sectionObserver.observe(locSection);
+      }
+    }
+
+    var targets = $$(
+      "[data-locations-reveal], .lbl, h2, h3, p, .ab-loc-card, .ab-loc-item, .card, article, .btn, a",
+      locSection,
+    );
+    var items = targets.length ? targets : [locSection];
+
+    items.forEach(function (el, i) {
+      el.classList.add("loc-reveal");
+      el.style.transitionDelay = Math.min(i * 75, 450) + "ms";
+    });
+
     if (!("IntersectionObserver" in window)) {
-      locSection.classList.add("is-visible");
+      items.forEach(function (el) {
+        el.classList.add("is-inview");
+      });
     } else {
-      var observer = new IntersectionObserver(
-        function (entries, obs) {
+      var itemObserver = new IntersectionObserver(
+        function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              obs.unobserve(entry.target);
+              entry.target.classList.add("is-inview");
+              itemObserver.unobserve(entry.target);
             }
           });
         },
-        { threshold: 0.18 }
+        {
+          threshold: 0.14,
+          rootMargin: "0px 0px -40px 0px",
+        },
       );
-
-      observer.observe(locSection);
+      items.forEach(function (el) {
+        itemObserver.observe(el);
+      });
     }
   }
-});
+})();

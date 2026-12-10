@@ -85,7 +85,7 @@
 
         <header class="ab-hero" id="top">
             <div class="ab-hero-bg" aria-hidden="true">
-            <img class="slot" src="assets/HISTORY-2024.JPG" alt="" data-slot="hero-photo-1">
+            <img class="slot" src="./assets/AboutUs/about-hero.jpg" alt="" data-slot="hero-photo-1">
             </div>
             <div class="ab-hero-copy">
             <div class="lbl ab-hero-kicker">[ Maritime Grade Equipment ]</div>
@@ -141,13 +141,13 @@
             </div>
         </section>
 
-        <!-- STATEMENT SHOWCASE -->
+        <!-- SHOWCASE -->
         <section class="ab-showcase" id="manifesto">
             <div class="ab-showcase-slides" aria-hidden="true">
-                <img class="slot active" src="./assets/PEOPLE-HARDWORK.JPG" alt="" data-slot="showcase-slide-1">
-                <img class="slot" src="./assets/PEOPLE-DEDICATION.JPG" alt="" data-slot="showcase-slide-2">
-                <img class="slot" src="./assets/PEOPLE-TEAMWORK.JPG" alt="" data-slot="showcase-slide-3">
-                <img class="slot" src="./assets/PEOPLE-PASSION.JPG" alt="" data-slot="showcase-slide-4">
+                <img class="slot active" src="./assets/AboutUs/craft.jpg" alt="" data-slot="showcase-slide-1">
+                <img class="slot" src="./assets/AboutUs/safe.jpg" alt="" data-slot="showcase-slide-2">
+                <img class="slot" src="./assets/AboutUs/standard.jpg" alt="" data-slot="showcase-slide-3">
+                <img class="slot" src="./assets/AboutUs/pure.jpg" alt="" data-slot="showcase-slide-4">
             </div>
 
             <div class="ab-showcase-copy">
@@ -160,17 +160,17 @@
             </div>
         </section>
 
-        <!-- OWNERS AND MAKERS (MODERN AESTHETIC ELEVATED PANELS) -->
+        <!-- OWNERS AND MAKERS -->
         <section class="ab-people-section" id="owner">
             <div class="ab-ppl-aes-head">
                 <div class="lbl">[ THE PEOPLE BEHIND IT ]</div>
                 <h2 class="ab-people-title ab-section-question">Who makes every piece?</h2>
             </div>
 
-            <!-- BLOCK 1: OWNERS - PHOTO LEFT / STORY PANEL RIGHT -->
+            <!-- BLOCK 1: OWNERS -->
             <div class="ab-ppl-aes-grid is-owner">
                 <div class="ab-ppl-aes-visual">
-                    <img src="./assets/TAILOR-OWNER.jpg" alt="Mr. and Mrs. Pacleb of CSSP Garments Trading">
+                    <img src="./assets/AboutUs/owners.jpg" alt="Mr. and Mrs. Pacleb of CSSP Garments Trading">
                 </div>
 
                 <section class="ab-ppl-aes-panel" aria-label="Owners Story">
@@ -185,7 +185,7 @@
                 </section>
             </div>
 
-            <!-- BLOCK 2: MAKERS - STORY PANEL LEFT / INTERACTIVE SLIDESHOW RIGHT -->
+            <!-- BLOCK 2: MAKERS -->
             <div class="ab-ppl-aes-grid is-makers" id="makers">
                 <section class="ab-ppl-aes-panel is-accent" aria-label="Makers Story">
                     <span class="ab-ppl-aes-pill">THE MAKERS</span>
@@ -201,13 +201,16 @@
                 <div class="ab-ppl-aes-reel" data-makers-slideshow aria-label="Makers photo slideshow">
                     <div class="ab-ppl-aes-slides">
                         <figure class="ab-ppl-aes-slide is-active" data-aes-caption="Pattern cutting and fabric layout">
-                            <img src="./assets/HISTORY-2025.JPG" alt="Makers working on garments at CSSP Garments Trading">
+                            <img src="./assets/AboutUs/makers-pattern-cutting.jpg" alt="Pattern cutting and fabric layout by the makers team">
                         </figure>
-                        <figure class="ab-ppl-aes-slide" data-aes-caption="Precision stitching and seam craft">
-                            <img src="./assets/PEOPLE-DEDICATION.JPG" alt="Stitching and garment preparation by the makers team">
+                        <figure class="ab-ppl-aes-slide" data-aes-caption="Sewing work in progress">
+                            <img src="./assets/AboutUs/makers-sewing.jpg" alt="Sewing work in progress at CSSP Garments Trading">
                         </figure>
-                        <figure class="ab-ppl-aes-slide" data-aes-caption="Smoothing fabric while stitching">
-                            <img src="./assets/PEOPLE-HARDWORK.JPG" alt="Quality inspection and batch preparation before dispatch">
+                        <figure class="ab-ppl-aes-slide" data-aes-caption="Makers team working together">
+                            <img src="./assets/AboutUs/makers-teamwork.jpg" alt="Makers team working together on garments">
+                        </figure>
+                        <figure class="ab-ppl-aes-slide" data-aes-caption="Stitching and seam finishing">
+                            <img src="./assets/AboutUs/makers-stitching.jpg" alt="Stitching and seam finishing by the makers team">
                         </figure>
                     </div>
 
@@ -218,6 +221,7 @@
                                 <button type="button" class="ab-ppl-aes-dot is-active" data-aes-dot="0" aria-label="Slide 1"></button>
                                 <button type="button" class="ab-ppl-aes-dot" data-aes-dot="1" aria-label="Slide 2"></button>
                                 <button type="button" class="ab-ppl-aes-dot" data-aes-dot="2" aria-label="Slide 3"></button>
+                                <button type="button" class="ab-ppl-aes-dot" data-aes-dot="3" aria-label="Slide 4"></button>
                             </div>
                             <div class="ab-ppl-aes-arrows">
                                 <button type="button" class="ab-ppl-aes-btn" data-aes-prev aria-label="Previous photo">&larr;</button>
@@ -229,7 +233,7 @@
             </div>
         </section>
 
-        <!-- MISSION AND VISION (INVERTED EDITORIAL SPLIT) -->
+        <!-- MISSION AND VISION -->
         <section class="ab-mv-section" id="mission-vision">
             <div class="ab-mv-wrap">
                 <div class="ab-mv-sticky">
@@ -260,7 +264,7 @@
             </div>
         </section>
 
-        <!-- WHERE DO WE OPERATE (SINGLE DEEP FOREST SHOWCASE BOX - LONGER DESCRIPTIONS) -->
+        <!-- WHERE DO WE OPERATE -->
         <section class="ab-loc-section" id="locations">
             <div class="ab-loc-grn-stage">
                 <div class="ab-loc-grn-head">
@@ -304,7 +308,7 @@
         </section>
 
 
-        <!-- CLOSING QUOTE (STYLE C LAYOUT + YOUR COPY) -->
+        <!-- CLOSING QUOTE -->
         <section class="ab-q-tone" id="closing" aria-label="Closing Quote">
             <p class="lbl">[ FROM THREAD TO DUTY ]</p>
             <blockquote class="ab-qt-text">
@@ -435,7 +439,7 @@
                 <div id="accountFields">
                     <div class="tabs">
                         <button type="button" class="on" data-tab="in">Log in</button>
-                        <button type="button" data-tab="up">Create account</button>
+                        <button type="button" class="up" data-tab="up">Create account</button>
                     </div>
                     <div id="nameRow" hidden><label>Full name</label><input name="full_name" autocomplete="name">
                         <div class="err"></div>
