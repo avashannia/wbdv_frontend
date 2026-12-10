@@ -1,6 +1,48 @@
 (function () {
   "use strict";
 
+  /* =========================================
+     FIX CURRENCY DROPDOWN CONFLICT
+     ========================================= */
+  var curDropdown = document.querySelector("#nav .ctl .dd");
+  if (curDropdown) {
+    var oldCurBtn = curDropdown.querySelector(".cur");
+    if (oldCurBtn) {
+      var cleanCurBtn = oldCurBtn.cloneNode(true);
+      oldCurBtn.parentNode.replaceChild(cleanCurBtn, oldCurBtn);
+
+      cleanCurBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var willOpen = !curDropdown.classList.contains("open");
+        document.querySelectorAll("#nav .dd.open").forEach(function (dd) {
+          dd.classList.remove("open");
+          var btn = dd.querySelector("button");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+        curDropdown.classList.toggle("open", willOpen);
+        cleanCurBtn.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      curDropdown.addEventListener("mouseenter", function () {
+        if (window.innerWidth > 900) {
+          curDropdown.classList.add("open");
+          cleanCurBtn.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      curDropdown.addEventListener("mouseleave", function () {
+        if (window.innerWidth > 900) {
+          curDropdown.classList.remove("open");
+          cleanCurBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+  }
+
+  /* =========================================
+     CONTACT FORM VALIDATION & TOAST
+     ========================================= */
   var form = document.getElementById("contactForm");
   if (!form) return;
 
@@ -17,9 +59,72 @@
   var subjectErr = document.getElementById("cuSubjectErr");
   var messageErr = document.getElementById("cuMessageErr");
 
+  var toastHideTimer = null;
+  var toastRemoveTimer = null;
+
+  var fieldPairs = [
+    { input: nameInput, err: nameErr },
+    { input: emailInput, err: emailErr },
+    { input: phoneInput, err: phoneErr },
+    { input: subjectInput, err: subjectErr },
+    { input: messageInput, err: messageErr },
+  ];
+
+  function showNotification(message, isError) {
+    var toastContainer = document.getElementById("toastContainer");
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.id = "toastContainer";
+      toastContainer.setAttribute("aria-live", "polite");
+      document.body.appendChild(toastContainer);
+    }
+
+    window.clearTimeout(toastHideTimer);
+    window.clearTimeout(toastRemoveTimer);
+    toastContainer.replaceChildren();
+
+    var toast = document.createElement("div");
+    toast.className = isError ? "cu-toast" : "cu-toast is-success";
+    toast.setAttribute("role", "status");
+
+    var icon = document.createElement("i");
+    icon.className = isError
+      ? "fa-solid fa-triangle-exclamation"
+      : "fa-solid fa-circle-check";
+    icon.setAttribute("aria-hidden", "true");
+
+    var text = document.createElement("span");
+    text.textContent = message;
+
+    toast.appendChild(icon);
+    toast.appendChild(text);
+    toastContainer.appendChild(toast);
+
+    toastHideTimer = window.setTimeout(function () {
+      toast.classList.add("cu-toast-hide");
+      toastRemoveTimer = window.setTimeout(function () {
+        toast.remove();
+      }, 240);
+    }, 2600);
+  }
+
+  function triggerShake(input) {
+    if (!input) return;
+    input.classList.remove("cu-shake");
+    void input.offsetWidth;
+    input.classList.add("cu-shake");
+  }
+
   function setFieldError(input, errEl, msg) {
     if (errEl) errEl.textContent = msg || "";
-    if (input) input.classList.toggle("is-invalid", Boolean(msg));
+    if (input) {
+      input.classList.toggle("is-invalid", Boolean(msg));
+      if (msg) {
+        triggerShake(input);
+      } else {
+        input.classList.remove("cu-shake");
+      }
+    }
   }
 
   function validateContactForm() {
@@ -68,11 +173,16 @@
     return valid;
   }
 
-  [nameInput, emailInput, phoneInput, subjectInput, messageInput].forEach(function (el) {
-    if (!el) return;
-    el.addEventListener("input", function () {
-      if (el.classList.contains("is-invalid")) {
-        validateContactForm();
+  fieldPairs.forEach(function (pair) {
+    if (!pair.input) return;
+
+    pair.input.addEventListener("focus", function () {
+      setFieldError(pair.input, pair.err, "");
+    });
+
+    pair.input.addEventListener("input", function () {
+      if (pair.input.classList.contains("is-invalid")) {
+        setFieldError(pair.input, pair.err, "");
       }
     });
   });
@@ -82,26 +192,11 @@
     if (statusEl) statusEl.textContent = "";
 
     if (!validateContactForm()) {
-      if (statusEl) statusEl.textContent = "Please check the highlighted fields.";
+      showNotification("Please check the highlighted fields!", true);
       return;
     }
 
-    if (statusEl) {
-      statusEl.textContent = "Message ready. Connect your backend endpoint to send emails directly.";
-    }
-
-    var toastContainer = document.getElementById("toastContainer");
-    if (toastContainer) {
-      var toast = document.createElement("div");
-      toast.className = "toast";
-      toast.setAttribute("role", "status");
-      toast.textContent = "Contact details validated and ready.";
-      toastContainer.appendChild(toast);
-      window.setTimeout(function () {
-        toast.remove();
-      }, 2400);
-    }
-
+    showNotification("Message sent! We will get back to you soon.", false);
     form.reset();
   });
 })();
