@@ -91,6 +91,22 @@
     field.setCustomValidity("");
   }
 
+  function showToast(message) {
+    var container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      container.setAttribute("aria-live", "assertive");
+      document.body.appendChild(container);
+    }
+    var toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("role", "alert");
+    toast.textContent = message;
+    container.appendChild(toast);
+    window.setTimeout(function () { toast.remove(); }, 3200);
+  }
+
   function sanitize(field) {
     var value = field.value;
     if (field.type === "tel") {
@@ -112,15 +128,18 @@
         var dot = numeric.indexOf(".");
         if (dot !== -1) numeric = numeric.slice(0, dot + 1) + numeric.slice(dot + 1).replace(/\./g, "");
       }
-      field.value = numeric;
+      field.value = limitText(field, numeric);
       return;
     }
-    if (field.inputMode === "numeric") {
-      field.value = digitsOnly(value, false);
+    if (field.name === "postal_code" || field.inputMode === "numeric") {
+      field.value = limitText(field, digitsOnly(value, false));
       return;
     }
     if (field.tagName === "TEXTAREA") {
       value = value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
+    }
+    if (/(^|_)(name|full_name|contact_name|recipient_name|auth_name)(_|$)/.test(String(field.name || "").toLowerCase())) {
+      value = value.replace(/[^\p{L}\s.'-]/gu, "");
     }
     if (field.type !== "password") field.value = limitText(field, value);
   }
@@ -184,6 +203,7 @@
       if (message) {
         event.preventDefault();
         showError(field, message);
+        showToast(message);
         field.focus();
         event.stopImmediatePropagation();
         return;

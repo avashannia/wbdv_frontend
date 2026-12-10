@@ -166,13 +166,15 @@ CREATE TABLE order_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- SUPPORT_TICKETS: quote requests, concerns, feedback, and order notes
+-- SUPPORT_TICKETS: quote requests, contact messages, concerns, feedback, and order notes
+-- Existing installations: ALTER TABLE support_tickets MODIFY category
+--   ENUM('quote','concern','feedback','order_note','contact') NOT NULL;
 -- ---------------------------------------------------------------------
 CREATE TABLE support_tickets (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id       INT UNSIGNED DEFAULT NULL,
   order_id      INT UNSIGNED DEFAULT NULL,
-  category      ENUM('quote','concern','feedback','order_note') NOT NULL,
+  category      ENUM('quote','concern','feedback','order_note','contact') NOT NULL,
   subject       VARCHAR(160) NOT NULL,
   contact_name  VARCHAR(120) NOT NULL,
   contact_email VARCHAR(190) NOT NULL,

@@ -330,8 +330,8 @@
         checkbox.checked = item.selected !== false;
         checkbox.dataset.cartSelect = String(index);
         checkbox.setAttribute("aria-label", "Select " + item.name + " for checkout");
+        selection.title = "Include " + item.name + " in checkout";
         selection.appendChild(checkbox);
-        selection.appendChild(document.createTextNode(" Checkout"));
         name.textContent = item.name;
         detail.className = "cart-item-detail";
         detail.textContent =
@@ -364,10 +364,10 @@
         right.className = "ci-r";
         row.dataset.index = String(index);
         info.appendChild(name);
-        info.appendChild(selection);
         info.appendChild(detail);
         right.appendChild(price);
         right.appendChild(controls);
+        row.appendChild(selection);
         row.appendChild(imageWrap);
         row.appendChild(info);
         row.appendChild(right);

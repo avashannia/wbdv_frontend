@@ -103,7 +103,7 @@ try {
         $name = $user ? trim($user['full_name']) : (isset($data['name']) ? trim((string) $data['name']) : '');
         $email = $user ? strtolower(trim($user['email'])) : (isset($data['email']) ? strtolower(trim((string) $data['email'])) : '');
         $rating = isset($data['rating']) && $data['rating'] !== '' ? filter_var($data['rating'], FILTER_VALIDATE_INT) : null;
-        $allowed = array('quote', 'concern', 'feedback');
+        $allowed = array('quote', 'concern', 'feedback', 'contact');
         if (!in_array($category, $allowed, true) ||
             strlen($subject) < 3 || strlen($subject) > 160 ||
             strlen($message) < 3 || strlen($message) > 3000 ||

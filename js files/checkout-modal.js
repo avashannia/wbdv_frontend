@@ -175,6 +175,7 @@
     }
     var toast = document.createElement("div");
     toast.className = "toast";
+    toast.setAttribute("role", "alert");
     toast.textContent = message;
     el.appendChild(toast);
     window.setTimeout(function () { toast.remove(); }, 3200);
@@ -190,23 +191,49 @@
       else if (field.name === "phone" && !/^\+?[0-9]{7,15}$/.test(value)) field.setCustomValidity("Use 7 to 15 digits, with an optional leading +.");
       else if (field.name === "postal_code" && !/^[0-9]{3,12}$/.test(value)) field.setCustomValidity("Use 3 to 12 digits.");
       else if ((field.name === "full_name" || field.name === "city" || field.name === "province" || field.name === "address") && value.length < 2) field.setCustomValidity("Enter at least 2 characters.");
-      if (!field.checkValidity()) { field.reportValidity(); return false; }
+      if (!field.checkValidity()) {
+        var fieldMessage = field.validationMessage || "Please check this field.";
+        field.reportValidity();
+        notify(fieldMessage);
+        return false;
+      }
     }
     if (step === 4 && $("#checkoutPayment").value === "card") {
       var number = $("#checkoutCardNumber").value.replace(/\D/g, ""),
         expiry = $("#checkoutCardExpiry").value,
         cvv = $("#checkoutCardCvv").value;
-      if (!luhn(number)) { $("#checkoutCardNumber").setCustomValidity("Enter a valid simulated card number."); $("#checkoutCardNumber").reportValidity(); $("#checkoutCardNumber").setCustomValidity(""); return false; }
+      if (!luhn(number)) {
+        var numberError = "Enter a valid simulated card number.";
+        $("#checkoutCardNumber").setCustomValidity(numberError);
+        $("#checkoutCardNumber").reportValidity();
+        $("#checkoutCardNumber").setCustomValidity("");
+        notify(numberError);
+        return false;
+      }
       var match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(expiry), now = new Date();
       if (!match || 2000 + Number(match[2]) < now.getFullYear() || (2000 + Number(match[2]) === now.getFullYear() && Number(match[1]) <= now.getMonth() + 1)) {
-        $("#checkoutCardExpiry").setCustomValidity("Expiry must be after the current month in MM/YY format."); $("#checkoutCardExpiry").reportValidity(); $("#checkoutCardExpiry").setCustomValidity(""); return false;
+        var expiryError = "Expiry must be after the current month in MM/YY format.";
+        $("#checkoutCardExpiry").setCustomValidity(expiryError);
+        $("#checkoutCardExpiry").reportValidity();
+        $("#checkoutCardExpiry").setCustomValidity("");
+        notify(expiryError);
+        return false;
       }
-      if (!/^[0-9]{3,4}$/.test(cvv)) { $("#checkoutCardCvv").setCustomValidity("Enter a 3 or 4 digit security code."); $("#checkoutCardCvv").reportValidity(); $("#checkoutCardCvv").setCustomValidity(""); return false; }
+      if (!/^[0-9]{3,4}$/.test(cvv)) {
+        var cvvError = "Enter a 3 or 4 digit security code.";
+        $("#checkoutCardCvv").setCustomValidity(cvvError);
+        $("#checkoutCardCvv").reportValidity();
+        $("#checkoutCardCvv").setCustomValidity("");
+        notify(cvvError);
+        return false;
+      }
     }
     if (step === 5 && $("#checkoutNotes").value.trim().length === 1) {
-      $("#checkoutNotes").setCustomValidity("Leave notes blank or enter at least 2 characters.");
+      var notesError = "Leave notes blank or enter at least 2 characters.";
+      $("#checkoutNotes").setCustomValidity(notesError);
       $("#checkoutNotes").reportValidity();
       $("#checkoutNotes").setCustomValidity("");
+      notify(notesError);
       return false;
     }
     return true;
@@ -292,8 +319,16 @@
       email = $('input[name="auth_email"]', form).value.trim(),
       password = $('input[name="auth_password"]', form).value;
     $("#checkoutAuthError").textContent = "";
-    if (authMode === "register" && name.length < 2) { $("#checkoutAuthError").textContent = "Enter your full name."; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) { $("#checkoutAuthError").textContent = "Enter a valid email and password."; return; }
+    if (authMode === "register" && name.length < 2) {
+      $("#checkoutAuthError").textContent = "Enter your full name.";
+      notify("Enter your full name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password) {
+      $("#checkoutAuthError").textContent = "Enter a valid email and password.";
+      notify("Enter a valid email and password.");
+      return;
+    }
     button.disabled = true;
     try {
       var action = authMode === "register" ? "register" : "login",
@@ -315,6 +350,7 @@
       showStep(2);
     } catch (error) {
       $("#checkoutAuthError").textContent = error.message;
+      notify(error.message);
     } finally { button.disabled = false; }
   }
   async function placeOrder() {
@@ -393,8 +429,10 @@
         user = null;
         $("#checkoutAuthError").textContent = "Your session expired. Please sign in again.";
         showStep(1);
+        notify("Your session expired. Please sign in again.");
       } else {
         $("#checkoutError").textContent = error.message;
+        notify(error.message);
       }
     } finally { button.disabled = false; }
   }

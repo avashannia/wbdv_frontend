@@ -376,7 +376,7 @@ $logoutOk = !$who['demo'];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
     
-    <title>CSSP Garments Trading</title>
+    <title>My account · CSSP Garments Trading</title>
     <link rel="icon" href="./assets/logo.png" />
 
     <script>
@@ -401,26 +401,61 @@ $logoutOk = !$who['demo'];
 
 <body class="ac-body">
     <nav class="nav scrolled" id="nav" aria-label="Main">
-        <a class="brand" href="./index.php#top" aria-label="CSSP home"><img src="assets/logo.png" alt="">CSSP</a>
+        <a class="brand" href="./index.php#top" aria-label="CSSP home"><img src="./assets/logo.png" alt="">CSSP</a>
         <ul class="menu" id="menu">
-            <li><a class="ddb" href="./products.php">Products</a></li>
-            <li><a class="ddb" href="./aboutus.php">About Us</a></li>
-            <li><a class="ddb" href="./index.php#contact">Contact</a></li>
+            <li class="dd">
+                <button class="ddb" aria-expanded="false">Products <i class="fa-solid fa-chevron-down"></i></button>
+                <div class="panel mega">
+                    <div class="col">
+                        <h4>Uniforms</h4>
+                        <div class="mega-feature-card"><img src="./assets/UNIFORM_MEGA MENU.png" alt=""></div>
+                        <p>Maritime &amp; Culinary Uniforms</p>
+                        <a class="pill" href="./products.php#uniforms">Gear Up</a>
+                    </div>
+                    <div class="col">
+                        <h4>Safety Footwear</h4>
+                        <div class="mega-feature-card"><img src="./assets/SAFETYFOOTWEAR_MEGA MENU.png" alt=""></div>
+                        <p>Steel-toe Safety Shoe</p>
+                        <a class="pill" href="./products.php#safety-footwears">Secure Step</a>
+                    </div>
+                </div>
+            </li>
+            <li class="dd">
+                <button class="ddb" aria-expanded="false">About Us <i class="fa-solid fa-chevron-down"></i></button>
+                <div class="panel cols">
+                    <div class="col">
+                        <h4>Company</h4>
+                        <a href="./aboutus.php#overview"><i class="fa-solid fa-anchor"></i>Our Story</a>
+                        <a href="./aboutus.php#owner"><i class="fa-solid fa-people-group"></i>Our Craft</a>
+                        <a href="./aboutus.php#locations"><i class="fa-solid fa-house"></i>Location</a>
+                    </div>
+                    <div class="col">
+                        <h4>Support</h4>
+                        <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
+                        <a href="./contactus.php"><i class="fa-solid fa-envelope"></i>Contact Us</a>
+                    </div>
+                </div>
+            </li>
+            <li class="only-m"><a class="ddb" href="./account.php" aria-current="page"><i class="fa-solid fa-circle-user"></i>&nbsp; Account</a></li>
+            <li class="only-m"><a class="ddb" href="./products.php"><i class="fa-solid fa-magnifying-glass"></i>&nbsp; Search products</a></li>
         </ul>
         <div class="ctl">
-            <div class="dd"><button class="cur" aria-expanded="false" aria-label="Currency"><i
-                        class="fa-solid fa-coins"></i><span id="curCode">PHP</span><i
-                        class="fa-solid fa-chevron-down"></i></button>
-                <div class="panel curp"><button data-cur="PHP">₱ PHP</button><button data-cur="USD">$
-                        USD</button><button data-cur="EUR">€ EUR</button></div>
+            <div class="dd">
+                <button class="cur" aria-expanded="false" aria-label="Currency">
+                    <i class="fa-solid fa-coins"></i><span id="curCode">PHP</span><i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="panel curp">
+                    <button data-cur="PHP">₱ PHP</button><button data-cur="USD">$ USD</button><button data-cur="EUR">€ EUR</button>
+                </div>
             </div>
-            <a class="ib" id="cartBtn" href="./products.php?checkout=1" aria-label="Open cart"><i
-                    class="fa-solid fa-cart-shopping"></i><span class="badge-c" id="cartCount">0</span></a>
-            <a class="ib is-here" href="./account.php" aria-label="Your account" aria-current="page"><i
-                    class="fa-solid fa-circle-user"></i></a>
+            <a class="ib" id="cartBtn" href="./products.php?checkout=1" aria-label="Open cart">
+                <i class="fa-solid fa-cart-shopping"></i><span class="badge-c" id="cartCount">0</span>
+            </a>
+            <a class="ib" id="searchBtn" href="./products.php" aria-label="Search products"><i class="fa-solid fa-magnifying-glass"></i></a>
+            <a class="ib is-here" id="acct" href="./account.php" aria-label="Your account" aria-current="page"><i class="fa-solid fa-circle-user"></i></a>
             <button class="ib" id="tg" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
-            <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><i
-                    class="fa-solid fa-bars"></i></button>
+            <a class="pill" href="./contactus.php">Get a Quote</a>
+            <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
         </div>
     </nav>
 
@@ -777,9 +812,52 @@ $logoutOk = !$who['demo'];
         </div>
     </main>
 
-    <footer id="site-footer" class="ac-foot">
-        <div class="legal"><span>© 2026 CSSP Garments Trading</span><span><a href="./index.php#contact">Contact</a> · <a
-                    href="./products.php">Products</a></span></div>
+    <footer id="site-footer">
+        <div class="wave" aria-hidden="true">
+            <svg class="wv wv1" viewBox="0 0 2400 120" preserveAspectRatio="none">
+                <path d="M0,70 Q300,10 600,70 T1200,70 T1800,70 T2400,70 V120 H0 Z" />
+            </svg>
+            <svg class="wv wv2" viewBox="0 0 2400 120" preserveAspectRatio="none">
+                <path d="M0,66 Q150,14 300,66 T600,66 T900,66 T1200,66 T1500,66 T1800,66 T2100,66 T2400,66 V120 H0 Z" />
+            </svg>
+            <svg class="wv wv3" viewBox="0 0 2400 120" preserveAspectRatio="none">
+                <path d="M0,88 Q100,48 200,88 T400,88 T600,88 T800,88 T1000,88 T1200,88 T1400,88 T1600,88 T1800,88 T2000,88 T2200,88 T2400,88 V120 H0 Z" />
+            </svg>
+        </div>
+        <div class="fgrid">
+            <div class="fbrand"><img src="./assets/logo.png" alt="CSSP logo">CSSP</div>
+            <div>
+                <h4>Navigation</h4>
+                <a href="./aboutus.php">Story</a>
+                <a href="./aboutus.php#owner">Craft</a>
+                <a href="./products.php">Products</a>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <a href="tel:+639226537181">+63 922 653 7181</a>
+                <a href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a>
+                <a href="./contactus.php">Support</a>
+            </div>
+        </div>
+        <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>
+        <div class="ftk" aria-hidden="true">
+            <div class="trk">
+                <span>Maritime Coveralls <i class="fa-solid fa-anchor"></i></span>
+                <span>Chef Uniforms <i class="fa-solid fa-anchor"></i></span>
+                <span>Steel-toe Shoes <i class="fa-solid fa-anchor"></i></span>
+                <span>Safety Helmets <i class="fa-solid fa-anchor"></i></span>
+                <span>Life Jackets <i class="fa-solid fa-anchor"></i></span>
+                <span>Winter Jackets <i class="fa-solid fa-anchor"></i></span>
+                <span>Work Gloves <i class="fa-solid fa-anchor"></i></span>
+                <span>Maritime Coveralls <i class="fa-solid fa-anchor"></i></span>
+                <span>Chef Uniforms <i class="fa-solid fa-anchor"></i></span>
+                <span>Steel-toe Shoes <i class="fa-solid fa-anchor"></i></span>
+                <span>Safety Helmets <i class="fa-solid fa-anchor"></i></span>
+                <span>Life Jackets <i class="fa-solid fa-anchor"></i></span>
+                <span>Winter Jackets <i class="fa-solid fa-anchor"></i></span>
+                <span>Work Gloves <i class="fa-solid fa-anchor"></i></span>
+            </div>
+        </div>
     </footer>
 
     <script src="<?= cssp_asset('./js files/input-guards.js') ?>"></script>

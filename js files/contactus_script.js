@@ -60,7 +60,6 @@
   var messageErr = document.getElementById("cuMessageErr");
 
   var toastHideTimer = null;
-  var toastRemoveTimer = null;
 
   var CURRENCY_PHONE_PATTERNS = {
     PHP: {
@@ -115,8 +114,10 @@
   }
 
   function formatPhoneValue(value, rule) {
-    var digits = extractDigits(value, rule.maxDigits);
-    return rule.format(digits);
+    var raw = String(value || "").trim(),
+      international = raw.charAt(0) === "+",
+      digits = extractDigits(raw, rule.maxDigits);
+    return (international ? "+" : "") + rule.format(digits);
   }
 
   function applyPhoneRule(rule, shouldFormat) {
@@ -124,7 +125,7 @@
     activeRule = rule;
 
     if (phoneInput) {
-      phoneInput.maxLength = rule.maxLength;
+      phoneInput.maxLength = rule.maxLength + 1;
       phoneInput.placeholder = rule.ph;
       if (shouldFormat) {
         phoneInput.value = formatPhoneValue(phoneInput.value, rule);
@@ -162,12 +163,11 @@
     }
 
     window.clearTimeout(toastHideTimer);
-    window.clearTimeout(toastRemoveTimer);
     toastContainer.replaceChildren();
 
     var toast = document.createElement("div");
-    toast.className = isError ? "cu-toast" : "cu-toast is-success";
-    toast.setAttribute("role", "status");
+    toast.className = "toast";
+    toast.setAttribute("role", isError ? "alert" : "status");
 
     var icon = document.createElement("i");
     icon.className = isError
@@ -183,11 +183,8 @@
     toastContainer.appendChild(toast);
 
     toastHideTimer = window.setTimeout(function () {
-      toast.classList.add("cu-toast-hide");
-      toastRemoveTimer = window.setTimeout(function () {
-        toast.remove();
-      }, 240);
-    }, 2600);
+      toast.remove();
+    }, 3200);
   }
 
   function triggerShake(input) {
@@ -289,8 +286,8 @@
     var cleanedName = nameInput ? sanitizeName(nameInput.value).trim() : "";
     if (nameInput) nameInput.value = cleanedName;
 
-    if (!cleanedName) {
-      setFieldError(nameInput, nameErr, "Please enter your full name.");
+    if (cleanedName.length < 2) {
+      setFieldError(nameInput, nameErr, "Enter your name using at least 2 characters.");
       valid = false;
     } else {
       setFieldError(nameInput, nameErr, "");
@@ -308,16 +305,16 @@
       ? extractDigits(phoneInput.value, activeRule.maxDigits)
       : "";
     if (phoneInput) {
-      phoneInput.value = activeRule.format(digits);
+      phoneInput.value = formatPhoneValue(phoneInput.value, activeRule);
     }
     if (!digits) {
       setFieldError(phoneInput, phoneErr, "Please enter your phone number.");
       valid = false;
-    } else if (!new RegExp("^\\d{1," + activeRule.maxDigits + "}$").test(digits)) {
+    } else if (!new RegExp("^\\d{7," + activeRule.maxDigits + "}$").test(digits)) {
       setFieldError(
         phoneInput,
         phoneErr,
-        "Numbers only (max " + activeRule.maxDigits + " digits)."
+        "Use 7 to " + activeRule.maxDigits + " digits."
       );
       valid = false;
     } else {
@@ -325,16 +322,19 @@
     }
 
     var subjectVal = subjectInput ? subjectInput.value.trim() : "";
-    if (!subjectVal) {
-      setFieldError(subjectInput, subjectErr, "Please enter a subject.");
+    if (subjectVal.length < 3 || subjectVal.length > 160) {
+      setFieldError(subjectInput, subjectErr, "Enter a subject using 3 to 160 characters.");
       valid = false;
     } else {
       setFieldError(subjectInput, subjectErr, "");
     }
 
     var msgVal = messageInput ? messageInput.value.trim() : "";
-    if (!msgVal) {
-      setFieldError(messageInput, messageErr, "Please enter your message.");
+    var phonePrefix = phoneInput ? "Phone: " + phoneInput.value.trim() + "\n\n" : "";
+    if (msgVal.length < 3 || msgVal.length + phonePrefix.length > 3000) {
+      setFieldError(messageInput, messageErr, msgVal.length < 3
+        ? "Enter a message using at least 3 characters."
+        : "Keep the message and phone details within 3,000 characters.");
       valid = false;
     } else {
       setFieldError(messageInput, messageErr, "");
@@ -367,8 +367,57 @@
       return;
     }
 
-    showNotification("Message sent! We will get back to you soon.", false);
-    form.reset();
-    syncPhoneWithCurrency(false);
+    var submitButton = form.querySelector('button[type="submit"]'),
+      phone = phoneInput ? phoneInput.value.trim() : "",
+      message = messageInput.value.trim(),
+      payload = {
+        action: "create",
+        category: "contact",
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        subject: subjectInput.value.trim(),
+        message: (phone ? "Phone: " + phone + "\n\n" : "") + message,
+      };
+    if (submitButton) submitButton.disabled = true;
+    if (statusEl) statusEl.textContent = "Sending your message…";
+
+    fetch("./api/auth.php?action=session", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    })
+      .then(function (response) {
+        return response.json().then(function (result) {
+          if (!response.ok) throw new Error(result.error || "Could not verify the session.");
+          return result;
+        });
+      })
+      .then(function (session) {
+        payload.csrf_token = session.csrf_token || "";
+        return fetch("./api/support.php", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      })
+      .then(function (response) {
+        return response.json().then(function (result) {
+          if (!response.ok) throw new Error(result.error || "Your message could not be sent.");
+          return result;
+        });
+      })
+      .then(function () {
+        if (statusEl) statusEl.textContent = "Your message was sent to CSSP.";
+        showNotification("Message sent to CSSP's admin inbox.", false);
+        form.reset();
+        syncPhoneWithCurrency(false);
+      })
+      .catch(function (error) {
+        if (statusEl) statusEl.textContent = error.message;
+        showNotification(error.message, true);
+      })
+      .finally(function () {
+        if (submitButton) submitButton.disabled = false;
+      });
   });
 })();

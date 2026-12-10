@@ -301,8 +301,8 @@
       checkbox.checked = item.selected !== false;
       checkbox.dataset.cartSelect = String(index);
       checkbox.setAttribute("aria-label", "Select " + item.name + " for checkout");
+      selection.title = "Include " + item.name + " in checkout";
       selection.appendChild(checkbox);
-      selection.appendChild(document.createTextNode(" Checkout"));
       name.textContent = item.name;
       meta.textContent =
         (item.sizeLabel
@@ -328,11 +328,11 @@
       remove.setAttribute("aria-label", "Remove " + item.name);
       remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
       info.appendChild(name);
-      info.appendChild(selection);
       info.appendChild(meta);
       info.appendChild(qty);
       right.appendChild(price);
       right.appendChild(remove);
+      row.appendChild(selection);
       row.appendChild(pic);
       row.appendChild(info);
       row.appendChild(right);

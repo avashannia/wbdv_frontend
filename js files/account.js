@@ -221,10 +221,26 @@
   var supportForm = $("#accountSupportForm"),
     supportStatus = $("#accountSupportStatus"),
     supportThreads = $("#accountSupportThreads");
+  function supportToast(message) {
+    var container = $("#toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      container.setAttribute("aria-live", "assertive");
+      document.body.appendChild(container);
+    }
+    var toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("role", "alert");
+    toast.textContent = message;
+    container.appendChild(toast);
+    window.setTimeout(function () { toast.remove(); }, 3200);
+  }
   function supportMessage(message, isError) {
     if (!supportStatus) return;
     supportStatus.textContent = message;
     supportStatus.classList.toggle("error", Boolean(isError));
+    if (isError) supportToast(message);
   }
   function supportRequest(url, options) {
     return fetch(url, Object.assign({ credentials: "same-origin", headers: { Accept: "application/json" } }, options || {}))
@@ -283,7 +299,11 @@
             replyForm.addEventListener("submit", function (event) {
               event.preventDefault();
               var text = reply.value.trim();
-              if (text.length < 2) { reply.focus(); return; }
+              if (text.length < 2) {
+                reply.focus();
+                supportMessage("Enter a reply of at least 2 characters.", true);
+                return;
+              }
               button.disabled = true;
               sendSupport({ action: "message", ticket_id: ticket.id, message: text })
                 .then(function () { loadSupport(); supportMessage("Reply sent.", false); })
@@ -357,6 +377,8 @@
       setTimeout(function () {
         if (flash.parentNode) flash.remove();
       }, 6000);
+    } else if (flash.classList.contains("err")) {
+      supportToast(flash.textContent.trim());
     }
   }
 
