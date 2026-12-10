@@ -26,11 +26,32 @@ function cssp_order_size($type, $size)
     return isset($uniformSizes[$size]) ? $uniformSizes[$size] : null;
 }
 
+function cssp_order_country($country)
+{
+    $countries = array(
+        'PH' => array('PHP', 'Philippines'),
+        'US' => array('USD', 'United States'),
+        'DE' => array('EUR', 'Germany'),
+        'FR' => array('EUR', 'France'),
+        'ES' => array('EUR', 'Spain'),
+        'IT' => array('EUR', 'Italy'),
+        'NL' => array('EUR', 'Netherlands'),
+        'BE' => array('EUR', 'Belgium'),
+        'AT' => array('EUR', 'Austria'),
+        'PT' => array('EUR', 'Portugal'),
+        'IE' => array('EUR', 'Ireland'),
+        'GR' => array('EUR', 'Greece'),
+    );
+    return isset($countries[$country]) ? $countries[$country] : null;
+}
+
 function cssp_orders_for_account($connection, $userId = null)
 {
     $userFilter = $userId === null ? '' : 'WHERE o.user_id = :user_id';
     $sql =
-        'SELECT o.id, o.order_no, o.status, o.currency, o.subtotal, o.shipping_fee, o.total,
+        'SELECT o.id, o.order_no, o.status, o.currency, o.subtotal, o.discount_amount,
+                o.voucher_code, o.shipping_fee, o.payment_method, o.card_brand, o.card_last4,
+                o.card_expiry, o.total,
                 o.contact_name, o.contact_email, o.contact_phone, o.shipping_address, o.notes,
                 o.created_at, u.full_name AS account_name,
                 oi.product_name, oi.size, oi.unit_price, oi.quantity, oi.line_total
@@ -52,7 +73,13 @@ function cssp_orders_for_account($connection, $userId = null)
                 'status' => $row['status'],
                 'currency' => $row['currency'],
                 'subtotal' => (float) $row['subtotal'],
+                'discount_amount' => (float) $row['discount_amount'],
+                'voucher_code' => $row['voucher_code'],
                 'shipping_fee' => (float) $row['shipping_fee'],
+                'payment_method' => $row['payment_method'],
+                'card_brand' => $row['card_brand'],
+                'card_last4' => $row['card_last4'],
+                'card_expiry' => $row['card_expiry'],
                 'total' => (float) $row['total'],
                 'contact_name' => $row['contact_name'],
                 'contact_email' => $row['contact_email'],
@@ -103,25 +130,60 @@ try {
     $data = cssp_json_input();
     cssp_require_csrf($data);
     $phone = isset($data['phone']) && is_string($data['phone']) ? trim($data['phone']) : '';
+    $contactName = isset($data['full_name']) && is_string($data['full_name']) ? trim($data['full_name']) : '';
+    $contactEmail = isset($data['email']) && is_string($data['email']) ? strtolower(trim($data['email'])) : '';
     $address = isset($data['address']) && is_string($data['address']) ? trim($data['address']) : '';
     $city = isset($data['city']) && is_string($data['city']) ? trim($data['city']) : '';
+    $province = isset($data['province']) && is_string($data['province']) ? trim($data['province']) : '';
+    $country = isset($data['country']) && is_string($data['country']) ? strtoupper(trim($data['country'])) : '';
     $postal = isset($data['postal_code']) && is_string($data['postal_code']) ? trim($data['postal_code']) : '';
     $notes = isset($data['notes']) && is_string($data['notes']) ? trim($data['notes']) : '';
-    $currency = isset($data['currency']) && is_string($data['currency'])
-        ? $data['currency']
-        : 'PHP';
+    $paymentMethod = isset($data['payment_method']) && is_string($data['payment_method']) ? $data['payment_method'] : '';
+    $voucher = isset($data['voucher_code']) && is_string($data['voucher_code'])
+        ? strtoupper(trim($data['voucher_code']))
+        : '';
+    $cardBrandInput = isset($data['card_brand']) && is_string($data['card_brand']) ? $data['card_brand'] : '';
+    $cardLast4Input = isset($data['card_last4']) && is_string($data['card_last4']) ? $data['card_last4'] : '';
+    $cardExpiry = isset($data['card_expiry']) && is_string($data['card_expiry']) ? trim($data['card_expiry']) : '';
     $items = isset($data['items']) && is_array($data['items']) ? $data['items'] : array();
 
-    if ($phone === '' || strlen($phone) > 30 || $address === '' || strlen($address) > 1200 ||
-        $city === '' || strlen($city) > 120 || $postal === '' || strlen($postal) > 20) {
+    if (strlen($contactName) < 2 || strlen($contactName) > 120 ||
+        !filter_var($contactEmail, FILTER_VALIDATE_EMAIL) || strlen($contactEmail) > 190 ||
+        !preg_match('/^\+?[0-9]{7,15}$/', $phone) || strlen($address) < 3 || strlen($address) > 1200 ||
+        strlen($city) < 2 || strlen($city) > 120 || strlen($province) < 2 || strlen($province) > 120 ||
+        !preg_match('/^[0-9]{3,12}$/', $postal)) {
         cssp_json_response(422, array('error' => 'Complete the required delivery details.'));
     }
-    if (strlen($notes) > 1000) {
-        cssp_json_response(422, array('error' => 'Order notes must be 1,000 characters or fewer.'));
+    if (strlen($notes) > 1000 || ($notes !== '' && strlen($notes) < 2)) {
+        cssp_json_response(422, array('error' => 'Order notes must be blank or 2 to 1,000 characters.'));
     }
+    $countryInfo = cssp_order_country($country);
+    if (!$countryInfo) {
+        cssp_json_response(422, array('error' => 'Choose a supported shipping country.'));
+    }
+    $currency = $countryInfo[0];
     $rates = array('PHP' => 1, 'USD' => 0.0172, 'EUR' => 0.0159);
-    if (!isset($rates[$currency])) {
-        cssp_json_response(422, array('error' => 'Choose a supported currency.'));
+    $allowedPayments = $country === 'PH' ? array('gcash', 'maya', 'cod', 'card') : array('maya', 'card');
+    if (!in_array($paymentMethod, $allowedPayments, true)) {
+        cssp_json_response(422, array('error' => 'Choose a payment method available for the selected country.'));
+    }
+    $cardBrand = null;
+    $cardLast4 = null;
+    $storedCardExpiry = null;
+    if ($paymentMethod === 'card') {
+        if (!in_array($cardBrandInput, array('Visa', 'Mastercard', 'Card'), true) ||
+            !preg_match('/^[0-9]{4}$/', $cardLast4Input) ||
+            !preg_match('/^(0[1-9]|1[0-2])\/([0-9]{2})$/', $cardExpiry, $expiryParts)) {
+            cssp_json_response(422, array('error' => 'Enter valid simulated card details.'));
+        }
+        $month = (int) $expiryParts[1];
+        $year = 2000 + (int) $expiryParts[2];
+        if ($year < (int) date('Y') || ($year === (int) date('Y') && $month <= (int) date('n'))) {
+            cssp_json_response(422, array('error' => 'Card expiry must be after the current month.'));
+        }
+        $cardBrand = $cardBrandInput;
+        $cardLast4 = $cardLast4Input;
+        $storedCardExpiry = $cardExpiry;
     }
     if (!$items || count($items) > 40) {
         cssp_json_response(422, array('error' => 'Your cart is empty or has too many different items.'));
@@ -185,22 +247,62 @@ try {
         $subtotal += $unitPrice * $line['quantity'];
     }
     $subtotal = round($subtotal, 2);
-    $orderNo = 'CSSP-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
-    $shippingAddress = $address . "\n" . $city . ' ' . $postal;
+    $discount = 0;
+    if ($voucher !== '') {
+        if ($voucher === 'HOLIDAY2026') {
+            if (date('Y-m-d') > '2027-01-31') {
+                $connection->rollBack();
+                cssp_json_response(422, array('error' => 'The Holiday Sale voucher has expired.'));
+            }
+            $discount = min(round($subtotal * 0.10, 2), round(500 * $rates[$currency], 2));
+        } elseif ($voucher === 'NEWUSER') {
+            $orderCount = $connection->prepare('SELECT COUNT(*) FROM orders WHERE user_id = :user_id');
+            $orderCount->execute(array('user_id' => (int) $user['id']));
+            if ((int) $orderCount->fetchColumn() > 0) {
+                $connection->rollBack();
+                cssp_json_response(422, array('error' => 'NEWUSER is available on your first order only.'));
+            }
+            if ($subtotal < round(1000 * $rates[$currency], 2)) {
+                $connection->rollBack();
+                cssp_json_response(422, array('error' => 'NEWUSER requires a minimum item subtotal of ' . round(1000 * $rates[$currency], 2) . ' ' . $currency . '.'));
+            }
+            $discount = min(round(150 * $rates[$currency], 2), $subtotal);
+        } else {
+            $connection->rollBack();
+            cssp_json_response(422, array('error' => 'That voucher code is not valid.'));
+        }
+    }
+    $shippingFee = $country === 'PH' ? 5.00 : 20.00;
+    $total = max(0, round($subtotal - $discount + $shippingFee, 2));
+    do {
+        $orderNo = date('Ymd') . '-' . str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+        $orderCheck = $connection->prepare('SELECT id FROM orders WHERE order_no = :order_no');
+        $orderCheck->execute(array('order_no' => $orderNo));
+    } while ($orderCheck->fetch());
+    $shippingAddress = $address . "\n" . $city . ', ' . $province . ' ' . $postal . "\n" . $countryInfo[1];
 
     $connection->prepare(
-        'INSERT INTO orders (order_no, user_id, status, currency, subtotal, shipping_fee, total,
+        'INSERT INTO orders (order_no, user_id, status, currency, subtotal, discount_amount, voucher_code,
+                             shipping_fee, total, payment_method, card_brand, card_last4, card_expiry,
                              contact_name, contact_email, contact_phone, shipping_address, notes)
-         VALUES (:order_no, :user_id, \'pending\', :currency, :subtotal, 0, :total,
+         VALUES (:order_no, :user_id, \'pending\', :currency, :subtotal, :discount, :voucher,
+                 :shipping_fee, :total, :payment_method, :card_brand, :card_last4, :card_expiry,
                  :contact_name, :contact_email, :phone, :address, :notes)'
     )->execute(array(
         'order_no' => $orderNo,
         'user_id' => (int) $user['id'],
         'currency' => $currency,
         'subtotal' => $subtotal,
-        'total' => $subtotal,
-        'contact_name' => $user['full_name'],
-        'contact_email' => $user['email'],
+        'discount' => $discount,
+        'voucher' => $voucher !== '' ? $voucher : null,
+        'shipping_fee' => $shippingFee,
+        'total' => $total,
+        'payment_method' => $paymentMethod,
+        'card_brand' => $cardBrand,
+        'card_last4' => $cardLast4,
+        'card_expiry' => $storedCardExpiry,
+        'contact_name' => $contactName,
+        'contact_email' => $contactEmail,
         'phone' => $phone,
         'address' => $shippingAddress,
         'notes' => $notes !== '' ? $notes : null,
@@ -234,12 +336,39 @@ try {
             throw new RuntimeException('Stock changed during order creation.');
         }
     }
+    if ($notes !== '') {
+        $connection->prepare(
+            'INSERT INTO support_tickets
+                (user_id, order_id, category, subject, contact_name, contact_email)
+             VALUES (:user_id, :order_id, \'order_note\', :subject, :name, :email)'
+        )->execute(array(
+            'user_id' => (int) $user['id'],
+            'order_id' => $orderId,
+            'subject' => 'Order note: ' . $orderNo,
+            'name' => $contactName,
+            'email' => $contactEmail,
+        ));
+        $ticketId = (int) $connection->lastInsertId();
+        $connection->prepare(
+            'INSERT INTO support_messages (ticket_id, author_user_id, author_role, message)
+             VALUES (:ticket_id, :user_id, \'customer\', :message)'
+        )->execute(array(
+            'ticket_id' => $ticketId,
+            'user_id' => (int) $user['id'],
+            'message' => $notes,
+        ));
+    }
     $connection->commit();
     cssp_json_response(201, array(
         'order_no' => $orderNo,
         'status' => 'pending',
         'currency' => $currency,
-        'total' => $subtotal,
+        'subtotal' => $subtotal,
+        'discount_amount' => $discount,
+        'voucher_code' => $voucher,
+        'shipping_fee' => $shippingFee,
+        'total' => $total,
+        'payment_method' => $paymentMethod,
     ));
 } catch (PDOException $error) {
     if (isset($connection) && $connection->inTransaction()) {

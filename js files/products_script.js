@@ -595,11 +595,15 @@
       csrfToken = data.csrf_token || "";
       updateAccountUI();
       var authMode = new URLSearchParams(window.location.search).get("auth");
-      if (authMode === "checkout" && sessionUser) {
-        window.location.replace("./checkout.php");
+      if (sessionUser && (sessionUser.role === "owner" || sessionUser.role === "admin")) {
+        window.location.replace("./dashboard.php");
         return;
       }
-      if (authMode === "login" || authMode === "checkout" || (authMode === "required" && !sessionUser)) {
+      if (authMode === "checkout" && sessionUser && window.CSSPCheckout) {
+        window.CSSPCheckout.open();
+        return;
+      }
+      if (authMode === "login" || (authMode === "checkout" && !sessionUser) || (authMode === "required" && !sessionUser)) {
         $("#accountMessage").textContent =
           authMode === "required"
             ? "Please log in with an administrator account to open the dashboard."
@@ -717,6 +721,7 @@
       type: card.dataset.type,
       material: card.dataset.material || "",
     };
+    $("#productOptionsForm").dataset.sku = activeProduct.sku;
     selectedSize = null;
     galleryImages = [card.dataset.front, card.dataset.back].filter(Boolean);
     galleryIndex = 0;
@@ -760,6 +765,13 @@
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
       $("#productOptionsError").textContent =
         "Enter a whole-number quantity between 1 and 999.";
+      return;
+    }
+    if (window.CSSPInventory && Number.isFinite(window.CSSPInventory[activeProduct.sku]) &&
+        window.CSSPInventory[activeProduct.sku] < quantity) {
+      $("#productOptionsError").textContent = window.CSSPInventory[activeProduct.sku] === 0
+        ? "This product is out of stock."
+        : "Only " + window.CSSPInventory[activeProduct.sku] + " unit(s) are currently available.";
       return;
     }
 
@@ -960,8 +972,13 @@
       this.reset();
       setAccountMode("login");
       var authMode = new URLSearchParams(window.location.search).get("auth");
-      if (authMode === "checkout") {
-        window.location.href = "./checkout.php";
+      if (sessionUser.role === "owner" || sessionUser.role === "admin") {
+        window.location.href = "./dashboard.php";
+        return;
+      }
+      if (authMode === "checkout" && window.CSSPCheckout) {
+        closeOverlays();
+        window.CSSPCheckout.open();
         return;
       }
       if (authMode === "required") {
@@ -1145,7 +1162,7 @@
   updateScrollState();
   refreshSession().then(function () {
     if (new URLSearchParams(window.location.search).get("checkout") === "1") {
-      beginCheckout();
+      if (window.CSSPCheckout) window.CSSPCheckout.open();
     }
   });
 })();

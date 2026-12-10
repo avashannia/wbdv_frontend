@@ -84,7 +84,7 @@
   };
 
   /* ---------- navigation ---------- */
-  var TITLES = { overview: "People & Access", accounts: "User Accounts & Logs", products: "Product Workspace", orders: "Customer Orders" };
+  var TITLES = { overview: "People & Access", accounts: "User Accounts & Logs", products: "Product Workspace", orders: "Customer Orders", inbox: "Messages & Inbox" };
   var tab = "users";
   function go(view) {
     $$(".view").forEach(function (v) { v.classList.toggle("on", v.id === "v-" + view); });
@@ -94,6 +94,8 @@
     window.scrollTo(0, 0);
     render();
     if (view === "orders") loadOrders();
+    if (view === "products") loadProducts();
+    if (view === "inbox") loadInbox();
   }
   $("#sideNav").onclick = function (e) { var b = e.target.closest("button"); if (b) go(b.dataset.view); };
   document.addEventListener("click", function (e) {
@@ -103,6 +105,8 @@
   $("#menuBtn").onclick = function () { $("#side").classList.add("open"); $("#scrim").classList.add("on"); };
   $("#scrim").onclick = function () { $("#side").classList.remove("open"); $("#scrim").classList.remove("on"); };
   $("#refreshOrders").onclick = loadOrders;
+  $("#refreshProducts").onclick = loadProducts;
+  $("#refreshInbox").onclick = loadInbox;
   $("#dashboardLogout").onclick = async function () {
     var button = this;
     button.disabled = true;
@@ -171,7 +175,11 @@
             totalCell = document.createElement("td"),
             statusCell = document.createElement("td"),
             statusBadge = document.createElement("span"),
-            dateCell = document.createElement("td");
+            dateCell = document.createElement("td"),
+            actionCell = document.createElement("td"),
+            statusSelect = document.createElement("select"),
+            statusButton = document.createElement("button"),
+            readyButton = document.createElement("button");
           orderNumber.className = "mono";
           orderNumber.textContent = order.order_no;
           orderCell.appendChild(orderNumber);
@@ -228,9 +236,37 @@
             "badge b-order-" + String(order.status).replace(/[^a-z_]/g, "");
           statusBadge.textContent = String(order.status).replace(/_/g, " ");
           statusCell.appendChild(statusBadge);
+          statusSelect.className = "order-status-select";
+          statusSelect.setAttribute("aria-label", "Progress for order " + order.order_no);
+          [
+            ["pending", "Pending"],
+            ["confirmed", "Confirmed"],
+            ["in_production", "Preparing"],
+            ["ready_to_ship", "Ready to Ship"],
+            ["shipped", "Shipped / To Receive"],
+            ["delivered", "Delivered"],
+            ["cancelled", "Cancelled"],
+          ].forEach(function (option) {
+            var item = document.createElement("option");
+            item.value = option[0];
+            item.textContent = option[1];
+            item.selected = option[0] === order.status;
+            statusSelect.appendChild(item);
+          });
+          statusButton.type = "button";
+          statusButton.className = "mini pri";
+          statusButton.dataset.action = "order-status";
+          statusButton.dataset.order = order.order_no;
+          statusButton.textContent = "Save";
+          readyButton.type = "button";
+          readyButton.className = "mini";
+          readyButton.dataset.action = "quick-ready";
+          readyButton.dataset.order = order.order_no;
+          readyButton.textContent = "Ready to Ship";
+          actionCell.append(statusSelect, statusButton, readyButton);
           dateCell.className = "mono";
           dateCell.textContent = fmtNice(order.created_at);
-          [orderCell, customerCell, itemsCell, totalCell, statusCell, dateCell]
+          [orderCell, customerCell, itemsCell, totalCell, statusCell, dateCell, actionCell]
             .forEach(function (cell) {
               row.appendChild(cell);
             });
@@ -245,6 +281,255 @@
         status.classList.add("error");
         status.textContent = error.message;
       });
+  }
+
+  $("#ordersTable tbody").addEventListener("click", async function (event) {
+    var button = event.target.closest('[data-action="order-status"],[data-action="quick-ready"]');
+    if (!button) return;
+    var row = button.closest("tr"),
+      select = row && row.querySelector(".order-status-select"),
+      status = $("#ordersStatus"),
+      nextStatus = button.dataset.action === "quick-ready" ? "ready_to_ship" : select && select.value;
+    if (!select) return;
+    select.value = nextStatus;
+    button.disabled = true;
+    try {
+      await adminPost({
+        action: "order_status",
+        order_no: button.dataset.order,
+        status: nextStatus,
+      });
+      toast("Order progress updated.");
+      loadOrders();
+    } catch (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function adminPost(data) {
+    data.csrf_token = $("#dashboardLogout").dataset.csrf;
+    return fetch("./api/admin.php", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async function (response) {
+      var result;
+      try { result = await response.json(); }
+      catch (error) { throw new Error("The server returned an invalid response."); }
+      if (!response.ok) throw new Error(result.error || "The update could not be saved.");
+      return result;
+    });
+  }
+
+  function loadProducts() {
+    var status = $("#productsStatus"),
+      body = $("#productsTable tbody"),
+      empty = $("#productsEmpty");
+    body.replaceChildren();
+    empty.hidden = true;
+    status.classList.remove("error");
+    status.textContent = "Loading products...";
+    fetch("./api/admin.php?resource=products", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    }).then(async function (response) {
+      var result;
+      try { result = await response.json(); }
+      catch (error) { throw new Error("The server returned an invalid response."); }
+      if (!response.ok) throw new Error(result.error || "Products could not be loaded.");
+      return result;
+    }).then(function (result) {
+      if (!Array.isArray(result.products)) throw new Error("The server returned an invalid product list.");
+      result.products.forEach(function (product) {
+        var row = document.createElement("tr"),
+          sku = document.createElement("td"),
+          name = document.createElement("td"),
+          category = document.createElement("td"),
+          price = document.createElement("td"),
+          stock = document.createElement("td"),
+          action = document.createElement("td"),
+          input = document.createElement("input"),
+          button = document.createElement("button");
+        sku.className = "mono";
+        sku.textContent = product.sku;
+        name.textContent = product.name;
+        category.textContent = product.category || product.type;
+        price.textContent = "PHP " + Number(product.price).toLocaleString("en-US", { minimumFractionDigits: 2 });
+        input.className = "stock-input";
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.pattern = "[0-9]*";
+        input.maxLength = 7;
+        input.value = String(product.stock_qty);
+        input.setAttribute("aria-label", "Stock quantity for " + product.name);
+        input.addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 7); });
+        stock.appendChild(input);
+        button.type = "button";
+        button.className = "mini pri";
+        button.dataset.action = "stock";
+        button.dataset.sku = product.sku;
+        button.textContent = "Save stock";
+        action.appendChild(button);
+        [sku, name, category, price, stock, action].forEach(function (cell) { row.appendChild(cell); });
+        body.appendChild(row);
+      });
+      empty.hidden = result.products.length > 0;
+      status.textContent = result.products.length + " product(s) loaded.";
+    }).catch(function (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+    });
+  }
+
+  $("#productsTable tbody").addEventListener("click", async function (event) {
+    var button = event.target.closest('[data-action="stock"]');
+    if (!button) return;
+    var input = button.closest("tr").querySelector(".stock-input"),
+      amount = input.value === "" ? NaN : Number(input.value);
+    if (!Number.isInteger(amount) || amount < 0 || amount > 1000000) {
+      input.focus();
+      $("#productsStatus").classList.add("error");
+      $("#productsStatus").textContent = "Enter a whole stock quantity from 0 to 1,000,000.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await adminPost({ action: "stock", sku: button.dataset.sku, stock_qty: amount });
+      $("#productsStatus").classList.remove("error");
+      $("#productsStatus").textContent = "Stock updated. Storefront availability will refresh automatically.";
+      toast("Product stock updated.");
+    } catch (error) {
+      $("#productsStatus").classList.add("error");
+      $("#productsStatus").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function loadInbox() {
+    var status = $("#inboxStatus"),
+      list = $("#inboxList"),
+      empty = $("#inboxEmpty");
+    list.replaceChildren();
+    empty.hidden = true;
+    status.classList.remove("error");
+    status.textContent = "Loading messages...";
+    fetch("./api/support.php?scope=all", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    }).then(async function (response) {
+      var result;
+      try { result = await response.json(); }
+      catch (error) { throw new Error("The server returned an invalid response."); }
+      if (!response.ok) throw new Error(result.error || "Messages could not be loaded.");
+      return result;
+    }).then(function (result) {
+      if (!Array.isArray(result.tickets)) throw new Error("The server returned an invalid inbox.");
+      result.tickets.forEach(function (ticket) {
+        var card = document.createElement("article"),
+          head = document.createElement("div"),
+          title = document.createElement("h3"),
+          meta = document.createElement("p"),
+          thread = document.createElement("div"),
+          form = document.createElement("form"),
+          reply = document.createElement("textarea"),
+          submit = document.createElement("button"),
+          stage = document.createElement("select"),
+          saveStage = document.createElement("button");
+        card.className = "inbox-card";
+        head.className = "inbox-head";
+        title.textContent = ticket.subject;
+        meta.textContent = (ticket.category || "message").replace(/_/g, " ") + " · " + ticket.contact_name + " · " + ticket.contact_email +
+          (ticket.rating ? " · " + ticket.rating + "/5 rating" : "") +
+          (ticket.order_no ? " · " + ticket.order_no : "");
+        head.append(title, meta);
+        thread.className = "inbox-thread";
+        (ticket.messages || []).forEach(function (message) {
+          var bubble = document.createElement("p");
+          bubble.className = "inbox-message " + (message.author_role === "admin" ? "admin" : "customer");
+          bubble.textContent = (message.author_role === "admin" ? "Admin: " : "Customer: ") + message.message;
+          thread.appendChild(bubble);
+        });
+        form.className = "inbox-reply";
+        reply.name = "message";
+        reply.maxLength = 3000;
+        reply.required = true;
+        reply.placeholder = "Write a reply to the customer…";
+        reply.setAttribute("aria-label", "Reply to " + ticket.contact_name);
+        submit.type = "submit";
+        submit.className = "mini pri";
+        submit.textContent = "Send reply";
+        form.append(reply, submit);
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          var message = reply.value.trim();
+          if (message.length < 2) { reply.focus(); return; }
+          submit.disabled = true;
+          try {
+            await supportPost({ action: "reply", ticket_id: ticket.id, message: message });
+            toast("Reply sent.");
+            loadInbox();
+          } catch (error) {
+            status.classList.add("error");
+            status.textContent = error.message;
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        stage.setAttribute("aria-label", "Thread status");
+        [["open", "Open"], ["in_progress", "In progress"], ["answered", "Answered"], ["closed", "Closed"]]
+          .forEach(function (item) {
+            var option = document.createElement("option");
+            option.value = item[0];
+            option.textContent = item[1];
+            option.selected = item[0] === ticket.status;
+            stage.appendChild(option);
+          });
+        saveStage.type = "button";
+        saveStage.className = "mini";
+        saveStage.textContent = "Update status";
+        saveStage.addEventListener("click", async function () {
+          saveStage.disabled = true;
+          try {
+            await supportPost({ action: "status", ticket_id: ticket.id, status: stage.value });
+            toast("Inbox status updated.");
+            loadInbox();
+          } catch (error) {
+            status.classList.add("error");
+            status.textContent = error.message;
+          } finally {
+            saveStage.disabled = false;
+          }
+        });
+        card.append(head, thread, form, stage, saveStage);
+        list.appendChild(card);
+      });
+      empty.hidden = result.tickets.length > 0;
+      status.textContent = result.tickets.length + " thread(s).";
+    }).catch(function (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+    });
+  }
+
+  function supportPost(data) {
+    data.csrf_token = $("#dashboardLogout").dataset.csrf;
+    return fetch("./api/support.php", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }).then(async function (response) {
+      var result;
+      try { result = await response.json(); }
+      catch (error) { throw new Error("The server returned an invalid response."); }
+      if (!response.ok) throw new Error(result.error || "The message could not be sent.");
+      return result;
+    });
   }
 
   /* ---------- overview ---------- */

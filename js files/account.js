@@ -160,7 +160,7 @@
   })();
 
   /* ---- Tabs (works with the URL hash, so #orders can be linked to) ---- */
-  var TABS = ["overview", "orders", "profile", "addresses", "preferences"],
+  var TABS = ["overview", "orders", "support", "profile", "addresses", "preferences"],
     tabBtns = $$("[data-tab]"),
     panels = $$("[data-panel]"),
     main = $("#acMain");
@@ -177,6 +177,7 @@
     if (push && location.hash !== "#" + name) {
       history.replaceState(null, "", "#" + name);
     }
+    if (name === "support") loadSupport();
   }
   function fromHash() {
     var h = location.hash.replace("#", "");
@@ -216,6 +217,135 @@
   });
   window.addEventListener("hashchange", fromHash);
   fromHash();
+
+  var supportForm = $("#accountSupportForm"),
+    supportStatus = $("#accountSupportStatus"),
+    supportThreads = $("#accountSupportThreads");
+  function supportMessage(message, isError) {
+    if (!supportStatus) return;
+    supportStatus.textContent = message;
+    supportStatus.classList.toggle("error", Boolean(isError));
+  }
+  function supportRequest(url, options) {
+    return fetch(url, Object.assign({ credentials: "same-origin", headers: { Accept: "application/json" } }, options || {}))
+      .then(async function (response) {
+        var result;
+        try { result = await response.json(); }
+        catch (error) { throw new Error("The server returned an invalid response."); }
+        if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+        return result;
+      });
+  }
+  function sendSupport(payload) {
+    return supportRequest("./api/auth.php?action=session").then(function (session) {
+      payload.csrf_token = session.csrf_token || "";
+      return supportRequest("./api/support.php", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    });
+  }
+  function loadSupport() {
+    if (!supportThreads) return;
+    supportThreads.replaceChildren();
+    supportRequest("./api/support.php")
+      .then(function (result) {
+        (result.tickets || []).forEach(function (ticket) {
+          var card = document.createElement("article"),
+            heading = document.createElement("h3"),
+            info = document.createElement("p"),
+            messages = document.createElement("div");
+          card.className = "ac-support-thread";
+          heading.textContent = ticket.subject;
+          info.className = "ac-muted";
+          info.textContent = ticket.category.replace(/_/g, " ") + " · " + ticket.status.replace(/_/g, " ") +
+            (ticket.rating ? " · " + ticket.rating + "/5" : "");
+          messages.className = "ac-support-messages";
+          (ticket.messages || []).forEach(function (message) {
+            var line = document.createElement("p");
+            line.textContent = (message.author_role === "admin" ? "CSSP: " : "You: ") + message.message;
+            messages.appendChild(line);
+          });
+          card.append(heading, info, messages);
+          if (ticket.status !== "closed") {
+            var replyForm = document.createElement("form"),
+              reply = document.createElement("textarea"),
+              button = document.createElement("button");
+            replyForm.className = "ac-support-reply";
+            reply.maxLength = 3000;
+            reply.required = true;
+            reply.placeholder = "Reply to this thread";
+            button.type = "submit";
+            button.className = "pill o";
+            button.textContent = "Send reply";
+            replyForm.append(reply, button);
+            replyForm.addEventListener("submit", function (event) {
+              event.preventDefault();
+              var text = reply.value.trim();
+              if (text.length < 2) { reply.focus(); return; }
+              button.disabled = true;
+              sendSupport({ action: "message", ticket_id: ticket.id, message: text })
+                .then(function () { loadSupport(); supportMessage("Reply sent.", false); })
+                .catch(function (error) { supportMessage(error.message, true); })
+                .finally(function () { button.disabled = false; });
+            });
+            card.appendChild(replyForm);
+          }
+          supportThreads.appendChild(card);
+        });
+        if (!result.tickets || !result.tickets.length) {
+          var empty = document.createElement("p");
+          empty.className = "ac-muted";
+          empty.textContent = "No message threads yet.";
+          supportThreads.appendChild(empty);
+        }
+      })
+      .catch(function (error) { supportMessage(error.message, true); });
+  }
+  if (supportForm) {
+    var categorySelect = $('select[name="category"]', supportForm),
+      ratingWrap = $("#accountRatingWrap"),
+      ratingSelect = $('select[name="rating"]', supportForm);
+    categorySelect.addEventListener("change", function () {
+      var isFeedback = categorySelect.value === "feedback";
+      ratingWrap.hidden = !isFeedback;
+      ratingSelect.required = isFeedback;
+    });
+    supportForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(supportForm),
+        subject = String(data.get("subject") || "").trim(),
+        message = String(data.get("message") || "").trim(),
+        category = String(data.get("category") || "");
+      if (subject.length < 3 || message.length < 3) {
+        supportMessage("Enter a subject (at least 3 characters) and message (at least 3 characters).", true);
+        return;
+      }
+      if (category === "feedback" && !/^[1-5]$/.test(String(data.get("rating") || ""))) {
+        supportMessage("Choose a rating from 1 to 5.", true);
+        return;
+      }
+      var button = $('button[type="submit"]', supportForm);
+      button.disabled = true;
+      supportMessage("Sending…", false);
+      sendSupport({
+        action: "create",
+        category: category,
+        subject: subject,
+        message: message,
+        rating: category === "feedback" ? String(data.get("rating")) : "",
+      }).then(function () {
+        supportForm.reset();
+        ratingWrap.hidden = true;
+        ratingSelect.required = false;
+        supportMessage("Your message was sent to CSSP.", false);
+        loadSupport();
+      }).catch(function (error) { supportMessage(error.message, true); })
+        .finally(function () { button.disabled = false; });
+    });
+    $("#refreshSupport").addEventListener("click", loadSupport);
+  }
 
   /* ---- Flash message ---- */
   var flash = $("#acFlash");

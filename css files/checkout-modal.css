@@ -1,0 +1,209 @@
+.cssp-checkout {
+  width: min(720px, calc(100vw - 28px));
+  max-height: min(92vh, 900px);
+  overflow: auto;
+  padding: clamp(20px, 4vw, 36px);
+}
+.cssp-checkout h3 {
+  margin: 8px 40px 4px 0;
+  font-size: clamp(24px, 4vw, 34px);
+}
+.checkout-progress {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.checkout-step {
+  display: grid;
+  gap: 12px;
+}
+.checkout-step[hidden],
+.checkout-register-field[hidden],
+.checkout-card-fields[hidden] {
+  display: none !important;
+}
+.checkout-step label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.checkout-step input,
+.checkout-step select,
+.checkout-step textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.checkout-step textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+.checkout-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.checkout-fields > label:first-child:nth-last-child(3) {
+  grid-column: 1 / -1;
+}
+.checkout-auth-tabs {
+  display: flex;
+  gap: 8px;
+}
+.checkout-auth-tabs button {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.checkout-auth-tabs button.is-active {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on);
+}
+.checkout-fee-note {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #fff3d4;
+  color: #684a08;
+  font-size: 13px;
+  font-weight: 700;
+}
+:root[data-theme="dark"] .checkout-fee-note {
+  background: #443819;
+  color: #ffe4a3;
+}
+.checkout-payment-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.checkout-card-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.checkout-card-fields label:first-child {
+  grid-column: 1 / -1;
+}
+.checkout-summary {
+  display: grid;
+  gap: 4px;
+}
+.checkout-summary .checkout-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.checkout-summary .checkout-line strong {
+  overflow-wrap: anywhere;
+}
+.checkout-summary .checkout-line small {
+  color: var(--muted);
+}
+.checkout-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+}
+.checkout-discount strong {
+  color: #21804b;
+}
+.checkout-grand {
+  margin-top: 5px;
+  padding-top: 13px;
+  border-top: 2px solid var(--line);
+  font-size: 19px;
+  font-weight: 800;
+}
+.checkout-receipt {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.checkout-receipt h4 {
+  margin: 0;
+  font-size: 20px;
+}
+.checkout-receipt p {
+  margin: 9px 0 0;
+}
+.checkout-error {
+  min-height: 0;
+  color: #b42318;
+}
+.checkout-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.checkout-actions [hidden] {
+  display: none !important;
+}
+.cssp-checkout .x {
+  position: sticky;
+  float: right;
+  top: 0;
+  z-index: 1;
+}
+#toastContainer {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+#toastContainer .toast {
+  position: static;
+  max-width: min(390px, calc(100vw - 36px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #123f2d;
+  color: #fff;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .22);
+  font: 600 14px/1.45 "Inter Tight", sans-serif;
+  transform: none;
+}
+@media (max-width: 600px) {
+  .cssp-checkout {
+    max-height: calc(100dvh - 20px);
+    padding: 20px 16px;
+  }
+  .checkout-fields,
+  .checkout-card-fields {
+    grid-template-columns: 1fr;
+  }
+  .checkout-fields > label:first-child:nth-last-child(3),
+  .checkout-card-fields label:first-child {
+    grid-column: auto;
+  }
+  .checkout-actions {
+    position: sticky;
+    bottom: -20px;
+    padding: 12px 0 4px;
+    background: var(--panel);
+  }
+}

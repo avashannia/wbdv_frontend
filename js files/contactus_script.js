@@ -173,6 +173,29 @@
     return valid;
   }
 
+  function sendTicket(data) {
+    return fetch("./api/auth.php?action=session", {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    }).then(function (response) {
+      return response.json().then(function (session) {
+        if (!response.ok) throw new Error(session.error || "Your session could not be checked.");
+        data.csrf_token = session.csrf_token || "";
+        return fetch("./api/support.php", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+      });
+    }).then(function (response) {
+      return response.json().then(function (result) {
+        if (!response.ok) throw new Error(result.error || "The message could not be sent.");
+        return result;
+      });
+    });
+  }
+
   fieldPairs.forEach(function (pair) {
     if (!pair.input) return;
 
@@ -196,7 +219,57 @@
       return;
     }
 
-    showNotification("Message sent! We will get back to you soon.", false);
-    form.reset();
+    var button = document.getElementById("cuSubmitBtn"),
+      message = messageInput.value.trim(),
+      phone = phoneInput.value.trim();
+    button.disabled = true;
+    sendTicket({
+      action: "create",
+      category: "concern",
+      subject: subjectInput.value.trim(),
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      message: message + (phone ? "\nPhone: " + phone : ""),
+    }).then(function () {
+      showNotification("Message sent! We will get back to you soon.", false);
+      form.reset();
+    }).catch(function (error) {
+      showNotification(error.message, true);
+      if (statusEl) statusEl.textContent = error.message;
+    }).finally(function () { button.disabled = false; });
   });
+
+  var quoteForm = document.querySelector("#quote form");
+  if (quoteForm) {
+    quoteForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var fields = new FormData(quoteForm),
+        name = String(fields.get("name") || "").trim(),
+        email = String(fields.get("email") || "").trim(),
+        quantity = String(fields.get("qty") || "").trim(),
+        message = String(fields.get("msg") || "").trim(),
+        type = String(fields.get("type") || "Quote request");
+      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+          !/^[0-9]{1,6}$/.test(quantity) || Number(quantity) < 1 || message.length < 2) {
+        showNotification("Complete all quote fields with valid values.", true);
+        return;
+      }
+      var button = quoteForm.querySelector('button[type="submit"],button:not([type])');
+      if (button) button.disabled = true;
+      sendTicket({
+        action: "create",
+        category: "quote",
+        subject: "Quote request: " + type,
+        name: name,
+        email: email,
+        message: "Quantity: " + quantity + "\n" + message,
+      }).then(function () {
+        quoteForm.reset();
+        document.querySelector("#quote").classList.remove("open");
+        showNotification("Quote request sent to CSSP.", false);
+      }).catch(function (error) {
+        showNotification(error.message, true);
+      }).finally(function () { if (button) button.disabled = false; });
+    });
+  }
 })();

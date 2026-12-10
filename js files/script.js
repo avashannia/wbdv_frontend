@@ -341,6 +341,10 @@
       sizeChoice = productSizes(product).find(function (choice) {
         return choice[0] === size;
       });
+    if (window.CSSPInventory && window.CSSPInventory[sku] === 0) {
+      toast("This product is out of stock.");
+      return;
+    }
     if (!sizeChoice) {
       toast("Choose a size before adding this product.");
       return;
@@ -463,16 +467,22 @@
     return (
       '<div class="mt" data-price="' +
       p[2] +
+      '" data-stock-sku="' +
+      p[5] +
       '">' +
       (p[6]
         ? '<img src="' + p[6] + '" alt="' + p[1] + '" loading="lazy">'
         : '<i class="fa-solid fa-' + p[3] + '"></i>') +
       '<div class="cap"><b>' +
       p[1] +
-      '</b><span class="price"></span>' +
+      '</b><span class="price"></span><span class="home-stock" data-stock-label="' +
+      p[5] +
+      '">Checking stock…</span>' +
       sizeSelect(p, i) +
       '<button class="pill" data-add="' +
       i +
+      '" data-stock-sku="' +
+      p[5] +
       '">Add to cart</button></div></div>'
     );
   }).join("");
@@ -582,6 +592,10 @@
                 sizeSelect(p, i) +
                 '<button class="pill" data-add="' +
                 i +
+                '" data-stock-sku="' +
+                p[5] +
+                '"' +
+                (window.CSSPInventory && window.CSSPInventory[p[5]] === 0 ? " disabled" : "") +
                 '">Add</button></div>'
             : "";
         }).join("") || "<p>No matches.</p>"

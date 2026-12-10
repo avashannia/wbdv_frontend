@@ -2085,15 +2085,27 @@ footer {
 }
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: 100px;
-  transform: translateX(-50%);
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  max-width: min(390px, calc(100vw - 36px));
+  transform: none;
   z-index: 200;
   padding: 10px 18px;
   border-radius: 99px;
   background: var(--fill);
   color: var(--on);
   font-size: 14px;
+}
+.home-stock {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.mt button:disabled,
+.product-card .add-to-cart-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* RESPONSIVE */
