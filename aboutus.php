@@ -63,7 +63,7 @@
                         <div class="col">
                             <h4>Support</h4>
                             <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
-                            <a href="./index.php#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a>
+                            <a href="./contactus.php"><i class="fa-solid fa-envelope"></i>Contact Us</a>
                         </div>
                     </div>
                 </li>
@@ -351,12 +351,15 @@
             <div class="fgrid">
                 <div class="fbrand"><img src="assets/logo.png" alt="CSSP logo">CSSP</div>
                 <div>
-                    <h4>Navigation</h4><a href="#story">Story</a><a href="#craft">Craft</a><a
-                        href="./products.php">Products</a>
+                    <h4>Navigation</h4>
+                    <a href="./aboutus.php">Story</a>
+                    <a href="./aboutus.php#owner">Craft</a>
+                    <a href="./products.php">Products</a>
                 </div>
                 <div>
-                    <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a><a
-                        href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a><a href="#support">Support</a>
+                    <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a>
+                    <a href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a>
+                    <a href="./contactus.php">Support</a>
                 </div>
             </div>
             <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>

@@ -61,13 +61,14 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 <div class="panel cols">
                     <div class="col">
                         <h4>Company</h4>
-                        <a href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
-                                class="fa-solid fa-people-group"></i>Our Craft</a><a href="#contact"><i
-                                class="fa-solid fa-house"></i>Location</a>
+                        <a href="./aboutus.php#overview"><i class="fa-solid fa-anchor"></i>Our Story</a>
+                        <a href="./aboutus.php#owner"><i class="fa-solid fa-people-group"></i>Our Craft</a>
+                        <a href="./aboutus.php#locations"><i class="fa-solid fa-house"></i>Location</a>
                     </div>
                     <div class="col">
-                        <h4>Support</h4><a href="#support"><i class="fa-solid fa-circle-question"></i>FAQ</a><a
-                            href="#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a><a href="#site-footer">
+                        <h4>Support</h4>
+                        <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
+                        <a href="./contactus.php"><i class="fa-solid fa-envelope"></i>Contact Us</a>
                     </div>
                 </div>
             </li>
@@ -350,8 +351,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
             <div class="lbl">[ Ready to order? ]</div>
             <h2>Take the next step.</h2>
             <p class="sub" style="margin-inline:auto">Outfit your team, start to finish.</p>
-            <button class="pill" data-open="quote">Get a free quote</button><a class="pill o"
-                href="mailto:hello@example.com">Email us</a>
+            <a class="pill" href="./products.php">Order Now</a><a class="pill o"
+                href="mailto:csspgarments@gmail.com">Email us</a>
         </div>
     </section>
 
@@ -371,12 +372,15 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
         <div class="fgrid">
             <div class="fbrand"><img src="assets/logo.png" alt="CSSP logo">CSSP</div>
             <div>
-                <h4>Navigation</h4><a href="#story">Story</a><a href="#craft">Craft</a><a
-                    href="./products.php">Products</a>
+                <h4>Navigation</h4>
+                <a href="./aboutus.php">Story</a>
+                <a href="./aboutus.php#owner">Craft</a>
+                <a href="./products.php">Products</a>
             </div>
             <div>
-                <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a><a
-                    href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a><a href="#support">Support</a>
+                <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a>
+                <a href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a>
+                <a href="./contactus.php">Support</a>
             </div>
         </div>
         <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>
