@@ -58,8 +58,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                         class="fa-solid fa-chevron-down"></i></button>
                 <div class="panel cols">
                     <div class="col">
-                        <h4>Company</h4><a href="./aboutus.php"><i class="fa-solid fa-building"></i>About CSSP</a><a
-                            href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
+                        <h4>Company</h4>
+                        <a href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
                                 class="fa-solid fa-people-group"></i>Our Craft</a><a href="#contact"><i
                                 class="fa-solid fa-house"></i>Location</a>
                     </div>

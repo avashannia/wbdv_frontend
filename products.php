@@ -57,7 +57,6 @@
                         <div class="panel cols">
                             <div class="col">
                                 <h4>Company</h4>
-                                <a href="./aboutus.php"><i class="fa-solid fa-building"></i>About CSSP</a>
                                 <a href="./aboutus.php#overview"><i class="fa-solid fa-anchor"></i>Our Story</a>
                                 <a href="./aboutus.php#owner"><i class="fa-solid fa-people-group"></i>Our Craft</a>
                                 <a href="./aboutus.php#locations"><i class="fa-solid fa-house"></i>Location</a>
