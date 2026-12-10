@@ -57,7 +57,7 @@
   }
   function cart() {
     return window.CSSPShop
-      ? window.CSSPShop.cart().filter(function (item) { return item.selected; })
+      ? window.CSSPShop.cart().filter(function (item) { return item.selected !== false; })
       : [];
   }
   function selectedUnits() {

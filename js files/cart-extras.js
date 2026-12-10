@@ -23,9 +23,30 @@
       t.remove();
     }, 2400);
   }
+  function cartWithCurrentSelections() {
+    var items = S.cart(),
+      checkboxes = document.querySelectorAll("#cartList [data-cart-select]"),
+      changed = false;
+    checkboxes.forEach(function (checkbox) {
+      var index = Number(checkbox.dataset.cartSelect);
+      if (!Number.isInteger(index) || !items[index]) return;
+      var selected = checkbox.checked;
+      if (items[index].selected !== selected) {
+        items[index].selected = selected;
+        changed = true;
+      }
+    });
+    if (changed) {
+      if (!window.CSSPSiteState || !window.CSSPSiteState.setCart(items)) return null;
+      return S.cart();
+    }
+    return items;
+  }
   function blocked() {
-    var all = S.cart(),
-      c = all.filter(function (item) { return item.selected; });
+    var all = cartWithCurrentSelections(),
+      c;
+    if (!all) return "Your cart selection could not be saved. Please try again.";
+    c = all.filter(function (item) { return item.selected !== false; });
     if (!all.length) return "Add a product to your cart before checking out.";
     if (!c.length) return "Select at least one item to continue to checkout.";
     if (
