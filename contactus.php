@@ -63,7 +63,6 @@
                             <h4>Support</h4>
                             <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
                             <a href="./index.php#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a>
-                            <a href="./index.php#site-footer"><i class="fa-solid fa-file-lines"></i>Policies</a>
                         </div>
                     </div>
                 </li>

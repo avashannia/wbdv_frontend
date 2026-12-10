@@ -66,8 +66,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     </div>
                     <div class="col">
                         <h4>Support</h4><a href="#support"><i class="fa-solid fa-circle-question"></i>FAQ</a><a
-                            href="#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a><a href="#site-footer"><i
-                                class="fa-solid fa-file-lines"></i>Policies</a>
+                            href="#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a><a href="#site-footer">
                     </div>
                 </div>
             </li>
