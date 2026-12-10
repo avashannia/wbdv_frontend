@@ -61,13 +61,14 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 <div class="panel cols">
                     <div class="col">
                         <h4>Company</h4>
-                        <a href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
-                                class="fa-solid fa-people-group"></i>Our Craft</a><a href="#contact"><i
-                                class="fa-solid fa-house"></i>Location</a>
+                        <a href="./aboutus.php#overview"><i class="fa-solid fa-anchor"></i>Our Story</a>
+                        <a href="./aboutus.php#owner"><i class="fa-solid fa-people-group"></i>Our Craft</a>
+                        <a href="./aboutus.php#locations"><i class="fa-solid fa-house"></i>Location</a>
                     </div>
                     <div class="col">
-                        <h4>Support</h4><a href="#support"><i class="fa-solid fa-circle-question"></i>FAQ</a><a
-                            href="#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a><a href="#site-footer">
+                        <h4>Support</h4>
+                        <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
+                        <a href="./contactus.php"><i class="fa-solid fa-envelope"></i>Contact Us</a>
                     </div>
                 </div>
             </li>

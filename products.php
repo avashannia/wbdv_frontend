@@ -65,7 +65,7 @@
                             <div class="col">
                                 <h4>Support</h4>
                                 <a href="./index.php#support"><i class="fa-solid fa-circle-question"></i>FAQ</a>
-                                <a href="./contactus.php#contact"><i class="fa-solid fa-envelope"></i>Contact Us</a>
+                                <a href="./contactus.php"><i class="fa-solid fa-envelope"></i>Contact Us</a>
                             </div>
                         </div>
                     </li>
