@@ -858,7 +858,7 @@ tr.hidden-row td:last-child {
 .inbox-reply textarea {
   flex: 1;
   min-height: 72px;
-  resize: vertical;
+  resize: none;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;

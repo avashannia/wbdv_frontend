@@ -8,7 +8,7 @@ $cssp_user = cssp_session_user();
 $cssp_parts = $cssp_user ? preg_split('/\s+/', trim($cssp_user['name'])) : [''];
 $cssp_first = $cssp_parts[0];
 $cssp_hidden = $cssp_first === '' ? 'hidden' : '';
-$cssp_acct_href = $cssp_first !== '' ? './account.php' : './products.php?auth=login';
+$cssp_acct_href = './account.php';
 $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account';
 ?>
 <!DOCTYPE html>
@@ -72,7 +72,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     </div>
                 </div>
             </li>
-            <li class="only-m"><a class="ddb" href="<?= $cssp_acct_href ?>"><i
+            <li class="only-m"><a class="ddb" data-account-link href="<?= $cssp_acct_href ?>"><i
                         class="fa-solid fa-circle-user"></i>&nbsp; Account</a></li>
             <li class="only-m"><button class="ddb" data-open="search"><span><i
                             class="fa-solid fa-magnifying-glass"></i>&nbsp;
@@ -88,7 +88,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
             <button class="ib" id="cartBtn" aria-label="Open cart"><i class="fa-solid fa-cart-shopping"></i><span
                     class="badge-c" id="cartCount">0</span></button>
             <button class="ib" id="searchBtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-            <a class="ib" id="acct" href="<?= $cssp_acct_href ?>" aria-label="<?= $cssp_acct_label ?>">
+            <a class="ib" id="acct" data-account-link href="<?= $cssp_acct_href ?>" aria-label="<?= $cssp_acct_label ?>">
                 <i class="fa-solid fa-circle-user"></i>
             </a>
             <button class="ib" id="tg" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
@@ -424,12 +424,11 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
         <h3>Your cart</h3>
         <div class="cart-body">
             <div id="cartList"></div>
-            <div class="undo" id="undo" role="status" aria-live="polite" hidden><span id="undoMsg"></span><button
-                    type="button" id="undoBtn">Undo</button></div>
         </div>
-        <div class="tot"><span>Total</span><span id="cartTot"></span></div>
+        <div class="tot"><span>Selected total</span><span id="cartTot"></span></div>
         <button class="pill" type="button" data-proceed-checkout>Proceed to checkout</button>
         <button class="pill o" data-open="quote" style="margin-top:8px">Request a Quote</button>
+        <button class="pill o" type="button" data-cart-clear style="margin-top:8px">Clear cart</button>
     </aside>
     <div class="ov" id="quote">
         <form class="box" novalidate><button type="button" class="ib x" data-close aria-label="Close"><i
@@ -471,19 +470,19 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
         (function () {
             var hello = document.getElementById('hiHello');
             var serverKnows = !!(hello && !hello.hidden);
-            var ACCOUNT = './account.php', LOGIN = './products.php?auth=login';
-            var SEL = '#acct, .only-m a[href*="account.php"], .only-m a[href*="auth=login"]';
+            var ACCOUNT = './account.php';
+            var SEL = '[data-account-link]';
             var authed = serverKnows;
             try { if (sessionStorage.getItem('cssp-authed') === '1') authed = true; } catch (e) { }
 
             function sync() {
                 document.querySelectorAll(SEL).forEach(function (a) {
-                    a.setAttribute('href', authed ? ACCOUNT : LOGIN);
+                    a.setAttribute('href', ACCOUNT);
                     if (a.id === 'acct') a.setAttribute('aria-label', authed ? 'Your account' : 'Log in to your account');
                 });
             }
             document.addEventListener('click', function (e) {
-                var a = e.target.closest && e.target.closest(SEL + ', #hiHello');
+                var a = e.target.closest && e.target.closest('#hiHello');
                 if (!a || !authed) return;
                 e.preventDefault();
                 e.stopImmediatePropagation();

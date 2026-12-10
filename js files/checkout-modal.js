@@ -116,8 +116,10 @@
   }
   function open() {
     accountLoginOnly = false;
+    var allLines = window.CSSPShop ? window.CSSPShop.cart() : [];
     var lines = cart();
-    if (!lines.length) return notify("Add a product to your cart before checking out.");
+    if (!allLines.length) return notify("Add a product to your cart before checking out.");
+    if (!lines.length) return notify("Select at least one item to continue to checkout.");
     if (lines.some(function (item) { return !item.sku || !item.size; })) return notify("Remove quote-only items from your cart before online checkout.");
     refreshSession().then(function (ready) {
       if (!ready) return;
@@ -137,6 +139,7 @@
       }
       scrims.forEach(function (scrim) { scrim.classList.remove("open"); });
       $("#checkout").classList.add("open");
+      $("#checkout").setAttribute("aria-hidden", "false");
       document.body.classList.add("modal-open");
     }).catch(function (error) { notify(error.message); });
   }
@@ -160,6 +163,7 @@
   }
   function close() {
     $("#checkout").classList.remove("open");
+    $("#checkout").setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
   }
   function notify(message) {

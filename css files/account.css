@@ -82,7 +82,7 @@
 .ac-support-form textarea,
 .ac-support-reply textarea {
   min-height: 85px;
-  resize: vertical;
+  resize: none;
 }
 .ac-support-form [hidden] {
   display: none !important;
@@ -1401,7 +1401,7 @@
     box-shadow 0.2s;
 }
 .ac-f textarea {
-  resize: vertical;
+  resize: none;
   min-height: 70px;
 }
 .ac-f select:focus,

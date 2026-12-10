@@ -43,7 +43,7 @@
 }
 .checkout-step textarea {
   min-height: 82px;
-  resize: vertical;
+  resize: none;
 }
 .checkout-fields {
   display: grid;

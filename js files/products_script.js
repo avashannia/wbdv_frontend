@@ -298,14 +298,33 @@
         itemCount += item.quantity;
         if (item.selected !== false) total += item.price * item.quantity;
 
-        var row = document.createElement("div"),
+        var productCard = document.querySelector('.product-card[data-sku="' + item.sku + '"]'),
+          imageSource = productCard && productCard.dataset.front
+            ? productCard.dataset.front
+            : "",
+          row = document.createElement("div"),
+          imageWrap = document.createElement("div"),
+          info = document.createElement("div"),
           name = document.createElement("b"),
           selection = document.createElement("label"),
           checkbox = document.createElement("input"),
           detail = document.createElement("span"),
           price = document.createElement("span"),
-          controls = document.createElement("div");
+          controls = document.createElement("div"),
+          right = document.createElement("div");
         row.className = "ci";
+        imageWrap.className = "ci-img";
+        var image = document.createElement("img");
+        image.alt = item.name;
+        image.loading = "lazy";
+        if (imageSource) image.src = imageSource;
+        image.onerror = function () {
+          image.remove();
+          imageWrap.innerHTML = '<i class="fa-solid fa-' + (item.sku.indexOf("SHO-") === 0 ? "shoe-prints" : "shirt") + '" aria-hidden="true"></i>';
+        };
+        if (imageSource) imageWrap.appendChild(image);
+        else imageWrap.innerHTML = '<i class="fa-solid fa-' + (item.sku.indexOf("SHO-") === 0 ? "shoe-prints" : "shirt") + '" aria-hidden="true"></i>';
+        info.className = "ci-info";
         selection.className = "ci-select";
         checkbox.type = "checkbox";
         checkbox.checked = item.selected !== false;
@@ -342,12 +361,16 @@
           "cart-remove",
         );
         controls.appendChild(removeButton);
+        right.className = "ci-r";
         row.dataset.index = String(index);
-        row.appendChild(selection);
-        row.appendChild(name);
-        row.appendChild(detail);
-        row.appendChild(price);
-        row.appendChild(controls);
+        info.appendChild(name);
+        info.appendChild(selection);
+        info.appendChild(detail);
+        right.appendChild(price);
+        right.appendChild(controls);
+        row.appendChild(imageWrap);
+        row.appendChild(info);
+        row.appendChild(right);
         list.appendChild(row);
       });
     }
@@ -467,7 +490,29 @@
       cart[index].quantity = 999;
       showToast("A maximum of 999 units can be ordered per size.");
     }
+    if (action === "increase" && window.CSSPInventory &&
+        Number.isFinite(window.CSSPInventory[cart[index].sku]) &&
+        cart[index].quantity > window.CSSPInventory[cart[index].sku]) {
+      cart[index].quantity -= 1;
+      showToast("Only " + window.CSSPInventory[cart[index].sku] + " unit(s) are currently available.");
+      return;
+    }
     if (action === "decrease") {
+      if (cart[index].quantity === 1) {
+        var lastItem = cart[index];
+        if (window.CSSPCartConfirm) {
+          window.CSSPCartConfirm.open("Remove this item from your cart?", function () {
+            var currentIndex = cart.findIndex(function (item) {
+              return item.sku === lastItem.sku && item.size === lastItem.size;
+            });
+            if (currentIndex < 0) return;
+            cart.splice(currentIndex, 1);
+            saveCart();
+            renderCart();
+          });
+          return;
+        }
+      }
       cart[index].quantity -= 1;
       if (cart[index].quantity <= 0) cart.splice(index, 1);
     }
@@ -815,7 +860,10 @@
         "A maximum of 999 units can be ordered per size.";
       return;
     }
-    if (existing) existing.quantity += quantity;
+    if (existing) {
+      existing.quantity += quantity;
+      existing.selected = true;
+    }
     else {
       cart.push({
         sku: activeProduct.sku,
@@ -824,6 +872,7 @@
         quantity: quantity,
         size: selectedSize.value,
         sizeLabel: selectedSize.label,
+        selected: true,
       });
     }
     saveCart();
@@ -867,6 +916,20 @@
         openOverlay(overlay);
       }
     });
+
+    document.addEventListener("click", function (event) {
+      var accountLink = event.target.closest("[data-account-link]");
+      if (!accountLink) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setMenu(false);
+      closeDropdowns();
+      if (window.CSSPCheckout && window.CSSPCheckout.openLogin) {
+        window.CSSPCheckout.openLogin();
+      } else {
+        showToast("Sign in is loading. Please try again.");
+      }
+    }, true);
   });
 
   $$("[data-close]").forEach(function (button) {
@@ -953,11 +1016,14 @@
           showToast(stock === 0 ? "This product is out of stock." : "Stock is still loading. Please try again.");
           return;
         }
-        if (existing && existing.quantity >= 999) {
-          showToast("A maximum of 999 units can be ordered per size.");
+        if (existing && existing.quantity >= stock) {
+          showToast("Only " + stock + " unit(s) are currently available.");
           return;
         }
-        if (existing) existing.quantity += 1;
+        if (existing) {
+          existing.quantity += 1;
+          existing.selected = true;
+        }
         else cart.push({
           sku: sku,
           name: card.dataset.name,

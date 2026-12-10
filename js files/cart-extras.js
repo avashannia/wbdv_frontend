@@ -24,8 +24,10 @@
     }, 2400);
   }
   function blocked() {
-    var c = S.cart().filter(function (item) { return item.selected; });
-    if (!c.length) return "Add a product to your cart before checking out.";
+    var all = S.cart(),
+      c = all.filter(function (item) { return item.selected; });
+    if (!all.length) return "Add a product to your cart before checking out.";
+    if (!c.length) return "Select at least one item to continue to checkout.";
     if (
       c.some(function (i) {
         return !i.sku || !i.size;
@@ -91,6 +93,13 @@
     confirmOverlay.querySelector("[data-confirm-cancel]").focus();
   }
   window.CSSPCartConfirm = { open: confirmAction };
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && confirmOverlay && confirmOverlay.classList.contains("open")) {
+      confirmOverlay.classList.remove("open");
+      confirmOverlay.setAttribute("aria-hidden", "true");
+      confirmOverlay.pendingAction = null;
+    }
+  });
 
   document.addEventListener("click", function (event) {
     var clear = event.target.closest && event.target.closest("[data-cart-clear]");
@@ -135,7 +144,7 @@
   function renderSum() {
     var t = S.totals(),
       label = tot && tot.firstElementChild;
-    if (label) label.textContent = t.discount > 0 ? "Subtotal" : "Total";
+    if (label) label.textContent = t.discount > 0 ? "Selected subtotal" : "Selected total";
     sum.hidden = !(t.discount > 0);
     sum.innerHTML =
       t.discount > 0
@@ -325,7 +334,10 @@
         f = c.filter(function (i) {
           return i.sku === item.sku && i.size === item.size;
         })[0];
-      if (f) f.quantity = Math.min(999, (parseInt(f.quantity, 10) || 0) + 1);
+      if (f) {
+        f.quantity = Math.min(999, (parseInt(f.quantity, 10) || 0) + 1);
+        f.selected = true;
+      }
       else c.push(item);
       window.CSSPSiteState.setCart(c);
       toast(p.name + " added to your cart.");

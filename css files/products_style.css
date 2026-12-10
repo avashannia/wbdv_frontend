@@ -353,13 +353,30 @@ body {
 
 /* Stock Availability */
 .card-desc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px 9px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    color: var(--forest);
     font-size: 11px;
-    color: var(--ink);
+    font-weight: 700;
     margin-top: 8px;
 }
 
 .card-desc i {
     color: var(--green-light);
+}
+
+.card-desc:has(+ .size-select[disabled]) {
+    border-color: color-mix(in srgb, #c0392b 40%, var(--line));
+    background: color-mix(in srgb, #c0392b 10%, var(--bg));
+    color: #a93226;
 }
 
 /* ==========================================
@@ -757,18 +774,6 @@ body .drawer {
 .sr p {
     padding: 14px 0;
     color: var(--muted);
-}
-
-.sr .search-result {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 10px;
-    align-items: center;
-}
-
-.search-result > span {
-    color: var(--muted);
-    font-size: 13px;
 }
 
 @media (max-width: 1000px) {

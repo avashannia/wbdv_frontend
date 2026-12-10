@@ -33,7 +33,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
   <script src="./js files/site_state.js?v=1"></script>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="./css files/dashboard.css?v=5">
+  <link rel="stylesheet" href="./css files/dashboard.css?v=6">
 </head>
 <body>
 <div class="app">

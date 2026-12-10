@@ -351,10 +351,6 @@
       sizeChoice = productSizes(product).find(function (choice) {
         return choice[0] === size;
       });
-    if (window.CSSPInventory && window.CSSPInventory[sku] === 0) {
-      toast("This product is out of stock.");
-      return;
-    }
     if (!sizeChoice) {
       toast("Choose a size before adding this product.");
       return;
@@ -362,11 +358,24 @@
     var f = cart.find(function (c) {
       return c.sku === sku && c.size === size;
     });
+    if (window.CSSPInventory && Number.isFinite(window.CSSPInventory[sku])) {
+      if (window.CSSPInventory[sku] <= 0) {
+        toast("This product is out of stock.");
+        return;
+      }
+      if ((f ? f.quantity : 0) >= window.CSSPInventory[sku]) {
+        toast("Only " + window.CSSPInventory[sku] + " unit(s) are currently available.");
+        return;
+      }
+    }
     if (f && f.quantity >= 999) {
       toast("A maximum of 999 units can be ordered per item.");
       return;
     }
-    if (f) f.quantity += 1;
+    if (f) {
+      f.quantity += 1;
+      f.selected = true;
+    }
     else {
       cart.push({
         sku: sku,
@@ -375,6 +384,7 @@
         quantity: 1,
         size: size,
         sizeLabel: sizeChoice[1],
+        selected: true,
       });
     }
     saveCart();
@@ -400,28 +410,6 @@
       t.remove();
     }, 1800);
   }
-  /* delete with undo (lower-right of the cart list), quantity +/- */
-  var undoStack = [],
-    undoT;
-  function showUndo() {
-    var u = $("#undo");
-    if (!u) return;
-    clearTimeout(undoT);
-    if (!undoStack.length) {
-      u.hidden = true;
-      return;
-    }
-    $("#undoMsg").textContent =
-      "Removed " + undoStack[undoStack.length - 1].item.name;
-    u.hidden = false;
-    u.style.animation = "none";
-    void u.offsetWidth;
-    u.style.animation = "";
-    undoT = setTimeout(function () {
-      undoStack = [];
-      u.hidden = true;
-    }, 6000);
-  }
   $("#cartList").onclick = function (e) {
     var select = e.target.closest("[data-cart-select]");
     if (select) {
@@ -440,6 +428,12 @@
       if (next < 1) return;
       if (next > 999) {
         toast("A maximum of 999 units can be ordered per item.");
+        return;
+      }
+      if (next > 0 && window.CSSPInventory &&
+          Number.isFinite(window.CSSPInventory[it.sku]) &&
+          next > window.CSSPInventory[it.sku]) {
+        toast("Only " + window.CSSPInventory[it.sku] + " unit(s) are currently available.");
         return;
       }
       it.quantity = next;
@@ -574,6 +568,17 @@
     else openOv($("#search"));
   };
   document.addEventListener("click", function (e) {
+    var accountLink = e.target.closest("[data-account-link]");
+    if (accountLink) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (window.CSSPCheckout && window.CSSPCheckout.openLogin) {
+        window.CSSPCheckout.openLogin();
+      } else {
+        toast("Sign in is loading. Please try again.");
+      }
+      return;
+    }
     var o = e.target.closest("[data-open]");
     if (o) {
       e.preventDefault();
@@ -618,18 +623,20 @@
       ? P.map(function (p, i) {
           return p[1].toLowerCase().includes(v) ||
             CAT[p[0]].toLowerCase().includes(v)
-            ? "<div><b>" +
+            ? '<div class="search-result"><img class="search-result-image" src="' +
+                p[6] +
+                '" alt="" loading="lazy"><div class="search-result-info"><b>' +
                 p[1] +
                 "</b><span>" +
                 fmt(p[2]) +
-                "</span>" +
-                sizeSelect(p, i) +
+                "</span></div>" +
+                sizeSelect(p, i).replace('class="product-size"', 'class="search-size-pill"') +
                 '<button class="pill" data-add="' +
                 i +
                 '" data-stock-sku="' +
                 p[5] +
                 '"' +
-                (window.CSSPInventory && window.CSSPInventory[p[5]] === 0 ? " disabled" : "") +
+                (!window.CSSPInventory || !Object.prototype.hasOwnProperty.call(window.CSSPInventory, p[5]) || window.CSSPInventory[p[5]] <= 0 ? " disabled" : "") +
                 '">Add</button></div>'
             : "";
         }).join("") || "<p>No matches.</p>"
