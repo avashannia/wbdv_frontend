@@ -248,37 +248,85 @@
       toast("Your cart could not be saved in this browser.");
     }
   }
+  function itemImg(item) {
+    var src = item.image || item.img || item.picture || item.front || "";
+    var p = P.find(function (x) {
+      return x[1] === item.name;
+    });
+    if (!src && p && p[5]) src = p[5];
+    return { src: src, icon: (p && p[3]) || "shirt" };
+  }
   function renderCart() {
     var n = 0,
       t = 0,
       list = $("#cartList");
     list.replaceChildren();
     if (cart.length === 0) {
-      list.textContent = "Your cart is empty.";
+      var empty = document.createElement("div");
+      empty.className = "cart-empty";
+      empty.innerHTML =
+        '<i class="fa-solid fa-bag-shopping"></i>Your cart is empty.';
+      list.appendChild(empty);
     }
     cart.forEach(function (item, index) {
       n += item.quantity;
       t += item.price * item.quantity;
-      var row = document.createElement("div"),
+      var im = itemImg(item),
+        row = document.createElement("div"),
+        pic = document.createElement("div"),
+        info = document.createElement("div"),
         name = document.createElement("b"),
+        meta = document.createElement("small"),
+        qty = document.createElement("div"),
+        right = document.createElement("div"),
         price = document.createElement("span"),
-        remove = document.createElement("button"),
-        icon = document.createElement("i");
+        remove = document.createElement("button");
       row.className = "ci";
-      name.textContent =
-        item.name +
-        (item.sizeLabel ? " · " + item.sizeLabel : item.sku ? "" : " · Quote item") +
-        " × " +
-        item.quantity;
+      pic.className = "ci-img";
+      var icon = '<i class="fa-solid fa-' + im.icon + '"></i>';
+      if (im.src) {
+        var img = document.createElement("img");
+        img.alt = item.name;
+        img.loading = "lazy";
+        img.src = im.src;
+        img.onerror = function () {
+          pic.innerHTML = icon;
+        };
+        pic.appendChild(img);
+      } else pic.innerHTML = icon;
+      info.className = "ci-info";
+      name.textContent = item.name;
+      meta.textContent =
+        (item.sizeLabel
+          ? item.sizeLabel + " · "
+          : item.sku
+            ? ""
+            : "Quote item · ") +
+        fmt(item.price) +
+        " each";
+      qty.className = "ci-qty";
+      qty.innerHTML =
+        '<button type="button" data-q="-1" data-i="' +
+        index +
+        '" aria-label="Decrease quantity">&minus;</button><span>' +
+        item.quantity +
+        '</span><button type="button" data-q="1" data-i="' +
+        index +
+        '" aria-label="Increase quantity">+</button>';
+      right.className = "ci-r";
       price.textContent = fmt(item.price * item.quantity);
       remove.type = "button";
       remove.dataset.rm = String(index);
       remove.setAttribute("aria-label", "Remove " + item.name);
-      icon.className = "fa-solid fa-trash";
-      remove.appendChild(icon);
-      row.appendChild(name);
-      row.appendChild(price);
-      row.appendChild(remove);
+      remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      info.appendChild(name);
+      info.appendChild(meta);
+      info.appendChild(qty);
+      right.appendChild(price);
+      right.appendChild(remove);
+      row.appendChild(pic);
+      row.appendChild(info);
+      row.appendChild(right);
       list.appendChild(row);
     });
     $("#cartCount").textContent = String(n);
@@ -325,14 +373,60 @@
       t.remove();
     }, 1800);
   }
+  /* delete with undo (lower-right of the cart list), quantity +/- */
+  var undoStack = [],
+    undoT;
+  function showUndo() {
+    var u = $("#undo");
+    clearTimeout(undoT);
+    if (!undoStack.length) {
+      u.hidden = true;
+      return;
+    }
+    $("#undoMsg").textContent =
+      "Removed " + undoStack[undoStack.length - 1].item.name;
+    u.hidden = false;
+    u.style.animation = "none";
+    void u.offsetWidth;
+    u.style.animation = "";
+    undoT = setTimeout(function () {
+      undoStack = [];
+      u.hidden = true;
+    }, 6000);
+  }
   $("#cartList").onclick = function (e) {
+    var q = e.target.closest("[data-q]");
+    if (q) {
+      var it = cart[Number(q.dataset.i)];
+      if (!it) return;
+      var next = it.quantity + Number(q.dataset.q);
+      if (next < 1) return;
+      if (next > 999) {
+        toast("A maximum of 999 units can be ordered per item.");
+        return;
+      }
+      it.quantity = next;
+      saveCart();
+      renderCart();
+      return;
+    }
     var b = e.target.closest("[data-rm]");
     var index = b ? Number(b.dataset.rm) : -1;
     if (Number.isInteger(index) && cart[index]) {
+      undoStack.push({ item: cart[index], index: index });
       cart.splice(index, 1);
       saveCart();
       renderCart();
+      showUndo();
     }
+  };
+  $("#undoBtn").onclick = function () {
+    var r = undoStack.pop();
+    if (!r) return;
+    cart.splice(Math.min(r.index, cart.length), 0, r.item);
+    saveCart();
+    renderCart();
+    showUndo();
   };
   window.CSSPSiteState.onCartChange(function (updatedCart) {
     cart = updatedCart;
@@ -343,7 +437,11 @@
       toast("Add a product to your cart before checking out.");
       return;
     }
-    if (cart.some(function (item) { return !item.sku || !item.size; })) {
+    if (
+      cart.some(function (item) {
+        return !item.sku || !item.size;
+      })
+    ) {
       toast("Remove quote-only items from your cart before online checkout.");
       return;
     }
@@ -375,13 +473,28 @@
 
   /* ---- Overlays: drawer, modals, search, Esc ---- */
   function closeAll() {
-    $$(".ov.open,.drawer.open").forEach(function (o) {
+    $$(".ov.open,.drawer.open,.cart-scrim.open").forEach(function (o) {
       o.classList.remove("open");
     });
   }
+  function placeSearch() {
+    var bx = $("#search .box");
+    if (bx)
+      bx.style.marginTop =
+        Math.round(nav.getBoundingClientRect().bottom + 8) + "px";
+  }
+  addEventListener(
+    "scroll",
+    function () {
+      if ($("#search").classList.contains("open")) placeSearch();
+    },
+    { passive: true },
+  );
   function openOv(el) {
     closeAll();
     el.classList.add("open");
+    if (el.id === "drawer") $("#cartScrim").classList.add("open");
+    if (el.id === "search") placeSearch();
     var f = $("input", el);
     if (f)
       setTimeout(function () {
@@ -392,7 +505,8 @@
     openOv($("#drawer"));
   };
   $("#searchBtn").onclick = function () {
-    openOv($("#search"));
+    if ($("#search").classList.contains("open")) closeAll();
+    else openOv($("#search"));
   };
   document.addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]");
@@ -416,7 +530,11 @@
       }
       openOv($("#" + o.dataset.open));
     }
-    if (e.target.closest("[data-close]") || e.target.classList.contains("ov"))
+    if (
+      e.target.closest("[data-close]") ||
+      e.target.classList.contains("ov") ||
+      e.target.id === "cartScrim"
+    )
       closeAll();
   });
   document.addEventListener("keydown", function (e) {
@@ -699,6 +817,37 @@
     io.observe(el);
   });
 
+  /* ---- Hero greeting: PHP prints it for a logged-in session; this also lets your login code call CSSPHello("Name") ---- */
+  (function () {
+    var box = $("#hiHello");
+    if (!box) return;
+    function show(name) {
+      name = String(name || "")
+        .trim()
+        .split(/\s+/)[0];
+      if (!name) return;
+      $("#hiName").textContent = name;
+      box.hidden = false;
+    }
+    window.CSSPHello = show;
+    if (!box.hidden) return;
+    var S = window.CSSPSiteState || {};
+    ["getUserName", "getUser", "getCurrentUser"].some(function (k) {
+      if (typeof S[k] !== "function") return false;
+      var u;
+      try {
+        u = S[k]();
+      } catch (e) {}
+      if (u && typeof u === "object")
+        u = u.first_name || u.firstName || u.username || u.name || u.fullName;
+      if (u) {
+        show(u);
+        return true;
+      }
+      return false;
+    });
+  })();
+
   /* ---- Headlines: word-mask reveal ---- */
   $$("h2").forEach(function (h) {
     if (h.closest(".ov") || h.querySelector(".mw")) return;
@@ -736,7 +885,7 @@
       bks = $$(".bk"),
       hi = $(".hi"),
       lines = $$(".hi .ln > span"),
-      hiRest = $$(".hi-sub,.hi-cta"),
+      hiRest = $$(".hi-hello,.hi-sub,.hi-cta"),
       expl = $(".explore"),
       reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
       vw,

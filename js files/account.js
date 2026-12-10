@@ -1,0 +1,356 @@
+(function () {
+  "use strict";
+  var $ = function (s, c) {
+      return (c || document).querySelector(s);
+    },
+    $$ = function (s, c) {
+      return Array.prototype.slice.call((c || document).querySelectorAll(s));
+    },
+    root = document.documentElement,
+    store = {
+      get: function (k) {
+        try {
+          return localStorage.getItem(k);
+        } catch (e) {
+          return null;
+        }
+      },
+      set: function (k, v) {
+        try {
+          localStorage.setItem(k, v);
+        } catch (e) {}
+      },
+      del: function (k) {
+        try {
+          localStorage.removeItem(k);
+        } catch (e) {}
+      },
+    };
+
+  /* ---- Theme (same storage key as the rest of the site) ---- */
+  function systemTheme() {
+    return matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  function currentChoice() {
+    var t = store.get("cssp-theme");
+    return t === "dark" || t === "light" ? t : "system";
+  }
+  function applyTheme(choice) {
+    var t = choice === "system" ? systemTheme() : choice;
+    root.setAttribute("data-theme", t);
+    $("#tg").innerHTML =
+      '<i class="fa-solid fa-' + (t === "dark" ? "sun" : "moon") + '"></i>';
+    $$("[data-theme-pick]").forEach(function (b) {
+      b.setAttribute("aria-checked", String(b.dataset.themePick === choice));
+    });
+  }
+  function pickTheme(choice) {
+    if (choice === "system") store.del("cssp-theme");
+    else store.set("cssp-theme", choice);
+    applyTheme(choice);
+  }
+  applyTheme(currentChoice());
+  $("#tg").onclick = function () {
+    pickTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  };
+  $$("[data-theme-pick]").forEach(function (b) {
+    b.onclick = function () {
+      pickTheme(b.dataset.themePick);
+    };
+  });
+  try {
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      function () {
+        if (currentChoice() === "system") applyTheme("system");
+      },
+    );
+  } catch (e) {}
+
+  /* ---- Currency (amounts are stored in PHP, same rates as the shop) ---- */
+  var rates = { PHP: 1, USD: 0.0172, EUR: 0.0159 },
+    sym = { PHP: "₱", USD: "$", EUR: "€" },
+    cur = store.get("cssp-cur");
+  if (!rates[cur]) cur = "PHP";
+  function fmt(p) {
+    return (
+      sym[cur] +
+      (p * rates[cur]).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    );
+  }
+  function renderPrices() {
+    $$("[data-php]").forEach(function (el) {
+      el.textContent = fmt(parseFloat(el.dataset.php) || 0);
+    });
+    $("#curCode").textContent = cur;
+    $$("#acCur [data-cur]").forEach(function (b) {
+      b.setAttribute("aria-checked", String(b.dataset.cur === cur));
+    });
+  }
+  $$("[data-cur]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cur = b.dataset.cur;
+      store.set("cssp-cur", cur);
+      closeDD();
+      renderPrices();
+    });
+  });
+  renderPrices();
+
+  /* ---- Navbar: currency dropdown + mobile menu ---- */
+  var menu = $("#menu"),
+    burger = $("#burger");
+  function closeDD() {
+    $$(".dd.open").forEach(function (d) {
+      d.classList.remove("open");
+      $("button", d).setAttribute("aria-expanded", "false");
+    });
+  }
+  $$(".dd").forEach(function (d) {
+    $("button", d).addEventListener("click", function (e) {
+      e.stopPropagation();
+      var was = d.classList.contains("open");
+      closeDD();
+      if (!was) {
+        d.classList.add("open");
+        $("button", d).setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+  burger.onclick = function (e) {
+    e.stopPropagation();
+    var o = !menu.classList.contains("open");
+    menu.classList.toggle("open", o);
+    burger.setAttribute("aria-expanded", String(o));
+  };
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".dd")) closeDD();
+    if (!e.target.closest(".menu") && !e.target.closest("#burger")) {
+      menu.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeDD();
+      menu.classList.remove("open");
+    }
+  });
+
+  /* ---- Cart count (same storage the shop uses) ---- */
+  (function () {
+    var n = 0;
+    try {
+      var c = window.CSSPSiteState && window.CSSPSiteState.getCart();
+      (c || []).forEach(function (i) {
+        n += parseInt(i.quantity || i.qty || 1, 10) || 0;
+      });
+    } catch (e) {}
+    var b = $("#cartCount");
+    b.textContent = String(n);
+    b.setAttribute(
+      "aria-label",
+      n + (n === 1 ? " item in cart" : " items in cart"),
+    );
+  })();
+
+  /* ---- Tabs (works with the URL hash, so #orders can be linked to) ---- */
+  var TABS = ["overview", "orders", "profile", "addresses", "preferences"],
+    tabBtns = $$("[data-tab]"),
+    panels = $$("[data-panel]"),
+    main = $("#acMain");
+  function showTab(name, push) {
+    if (TABS.indexOf(name) < 0) name = "overview";
+    tabBtns.forEach(function (b) {
+      var on = b.dataset.tab === name;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle("on", p.dataset.panel === name);
+    });
+    if (push && location.hash !== "#" + name) {
+      history.replaceState(null, "", "#" + name);
+    }
+  }
+  function fromHash() {
+    var h = location.hash.replace("#", "");
+    showTab(TABS.indexOf(h) >= 0 ? h : main.dataset.active, false);
+  }
+  tabBtns.forEach(function (b, i) {
+    b.addEventListener("click", function () {
+      showTab(b.dataset.tab, true);
+      window.scrollTo({
+        top: Math.max(
+          0,
+          $(".ac-layout").getBoundingClientRect().top + scrollY - 110,
+        ),
+        behavior: "smooth",
+      });
+    });
+    b.addEventListener("keydown", function (e) {
+      var d =
+        e.key === "ArrowDown" || e.key === "ArrowRight"
+          ? 1
+          : e.key === "ArrowUp" || e.key === "ArrowLeft"
+            ? -1
+            : 0;
+      if (!d) return;
+      e.preventDefault();
+      var n = tabBtns[(i + d + tabBtns.length) % tabBtns.length];
+      n.focus();
+      showTab(n.dataset.tab, true);
+    });
+  });
+  $$("[data-go]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      showTab(a.dataset.go, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  /* ---- Flash message ---- */
+  var flash = $("#acFlash");
+  if (flash) {
+    $("[data-dismiss]", flash).onclick = function () {
+      flash.remove();
+    };
+    if (flash.classList.contains("ok")) {
+      setTimeout(function () {
+        if (flash.parentNode) flash.remove();
+      }, 6000);
+    }
+  }
+
+  /* ---- Orders: search + status filter ---- */
+  var list = $("#acOrders");
+  if (list) {
+    var q = $("#acQ"),
+      chips = $$("#acChips button"),
+      none = $("#acNone"),
+      count = $("#acCount"),
+      orders = $$(".ac-order", list),
+      group = "all";
+    var apply = function () {
+      var term = q.value.trim().toLowerCase(),
+        shown = 0;
+      orders.forEach(function (o) {
+        var ok =
+          (group === "all" || o.dataset.group === group) &&
+          (!term || o.dataset.search.indexOf(term) >= 0);
+        o.hidden = !ok;
+        if (ok) shown++;
+      });
+      none.hidden = shown > 0;
+      count.textContent =
+        shown === orders.length
+          ? orders.length + " total"
+          : shown + " of " + orders.length;
+    };
+    q.addEventListener("input", apply);
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        chips.forEach(function (x) {
+          x.classList.toggle("on", x === c);
+        });
+        group = c.dataset.f;
+        apply();
+      });
+    });
+  }
+
+  /* ---- Print one order as a receipt ---- */
+  $$("[data-print]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var o = b.closest(".ac-order");
+      if (!o) return;
+      o.classList.add("printing");
+      document.body.classList.add("ac-printing");
+      var done = function () {
+        o.classList.remove("printing");
+        document.body.classList.remove("ac-printing");
+        window.removeEventListener("afterprint", done);
+      };
+      window.addEventListener("afterprint", done);
+      window.print();
+    });
+  });
+
+  /* ---- Confirm before cancelling an order / removing an address ---- */
+  $$("form[data-confirm]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!confirm(f.dataset.confirm)) e.preventDefault();
+    });
+  });
+
+  /* ---- Profile: live avatar preview ---- */
+  var prev = $("#acAvPrev"),
+    nameIn = $("#pf-name"),
+    hero = $("#acAvatar"),
+    COLORS = ["forest", "pine", "olive", "sage", "moss", "charcoal"];
+  function initials(s) {
+    var p = s.trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return "?";
+    return (
+      p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")
+    ).toUpperCase();
+  }
+  function setAv(el, color) {
+    COLORS.forEach(function (c) {
+      el.classList.remove("ac-av--" + c);
+    });
+    el.classList.add("ac-av--" + color);
+  }
+  if (prev && nameIn) {
+    nameIn.addEventListener("input", function () {
+      prev.textContent = initials(nameIn.value);
+    });
+    $$('input[name="avatar_color"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        setAv(prev, r.value);
+        if (hero) setAv(hero, r.value);
+      });
+    });
+  }
+
+  /* ---- Log out through the shop's own login API ---- */
+  $$("[data-logout]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      var opts = {
+        credentials: "same-origin",
+        headers: { Accept: "application/json" },
+      };
+      fetch("./api/auth.php?action=session", opts)
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (d) {
+          return fetch("./api/auth.php?action=logout", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ csrf_token: (d && d.csrf_token) || "" }),
+          });
+        })
+        .catch(function () {})
+        .then(function () {
+          try {
+            sessionStorage.removeItem("cssp-authed");
+          } catch (e) {}
+          window.location.href = "./index.php";
+        });
+    });
+  });
+})();
