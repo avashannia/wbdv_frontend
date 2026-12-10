@@ -31,7 +31,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
     <nav class="nav" id="nav" aria-label="Main">
         <a class="brand" href="./index.php#top" aria-label="CSSP home"><img src="assets/logo.png" alt="">CSSP</a>
         <ul class="menu" id="menu">
-            <li class="dd"><button class="ddb" aria-expanded="false">Products <i
+            <li class="dd"><button class="ddb" aria-expanded="false">Products <
                         class="fa-solid fa-chevron-down"></i></button>
                 <div class="panel mega">
                     <div class="col">
