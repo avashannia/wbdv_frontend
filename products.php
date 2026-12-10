@@ -567,8 +567,8 @@
                         href="./products.php">Products</a>
                 </div>
                 <div>
-                    <h4>Contact</h4><a href="tel:+639000000000">+63 900 000 0000</a><a
-                        href="mailto:hello@example.com">hello@example.com</a><a href="#support">Support</a>
+                    <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a><a
+                        href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a><a href="#support">Support</a>
                 </div>
             </div>
             <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>
