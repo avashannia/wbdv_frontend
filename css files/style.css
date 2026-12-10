@@ -47,8 +47,8 @@
   --hero-shadow: 0 0 18px rgba(235, 230, 213, 0.35);
   --sh: 0 14px 40px rgba(0, 0, 0, 0.6);
   --lbl: #7fdcab;
-  --wash1: color-mix(in srgb, var(--ph1) 26%, transparent);
-  --wash2: transparent;
+  --wash1: color-mix(in srgb, var(--ph1) 75%, transparent);
+  --wash2: color-mix(in srgb, var(--lime) 9%, transparent);
   --t1: color-mix(in srgb, var(--ph1) 62%, var(--bg));
   --t2: color-mix(
     in srgb,
@@ -2507,14 +2507,19 @@ footer {
   --pt: #0f3d2c;
 }
 
-/* ===== DARK THEME: calm, natural green backgrounds =====
-   Soft tonal bands only, no glowing circles. Text, buttons, icons and accents are unchanged. */
-:root[data-theme="dark"] section:not(.intro) {
+/* ===== DARK THEME: livelier green backgrounds =====
+   Only backgrounds change here. Text, buttons, icons and accents stay as they were.
+   Each section gets its own soft green glow (full width, fading at the edges). */
+:root[data-theme="dark"] section:not(.intro),
+:root[data-theme="dark"] .fill {
   position: relative;
 }
 :root[data-theme="dark"] #services::before,
+:root[data-theme="dark"] #craft::before,
 :root[data-theme="dark"] #preview::before,
-:root[data-theme="dark"] .support::before {
+:root[data-theme="dark"] .support::before,
+:root[data-theme="dark"] #contact::before,
+:root[data-theme="dark"] .fill::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2526,28 +2531,67 @@ footer {
   pointer-events: none;
 }
 :root[data-theme="dark"] .intro {
-  background: linear-gradient(180deg, #123022, var(--bg) 75%);
+  background:
+    radial-gradient(60% 45% at 88% 8%, rgba(47, 96, 68, 0.7), transparent 72%),
+    radial-gradient(
+      50% 40% at 4% 85%,
+      rgba(212, 240, 78, 0.07),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #153a28, var(--bg) 70%);
+}
+:root[data-theme="dark"] .fill::before {
+  background: radial-gradient(
+    50% 42% at 50% 34%,
+    rgba(47, 96, 68, 0.6),
+    transparent 75%
+  );
 }
 :root[data-theme="dark"] #services::before {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(46, 83, 64, 0.38) 18%,
-    rgba(46, 83, 64, 0.38) 82%,
+    rgba(46, 83, 64, 0.7) 14%,
+    rgba(36, 74, 54, 0.8) 52%,
+    rgba(46, 83, 64, 0.7) 88%,
     transparent
   );
+}
+:root[data-theme="dark"] #craft::before {
+  background:
+    radial-gradient(
+      60% 50% at 10% 28%,
+      rgba(47, 96, 68, 0.75),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 40% at 94% 80%,
+      rgba(212, 240, 78, 0.09),
+      transparent 70%
+    );
 }
 :root[data-theme="dark"] #preview::before {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(46, 83, 64, 0.28) 25%,
-    rgba(46, 83, 64, 0.28) 75%,
+    rgba(47, 96, 68, 0.55) 22%,
+    rgba(47, 96, 68, 0.55) 78%,
     transparent
   );
 }
 :root[data-theme="dark"] .support::before {
-  background: linear-gradient(180deg, transparent, rgba(46, 83, 64, 0.3) 30%);
+  background: radial-gradient(
+    70% 60% at 50% 0%,
+    rgba(46, 83, 64, 0.85),
+    transparent 75%
+  );
+}
+:root[data-theme="dark"] #contact::before {
+  background: radial-gradient(
+    60% 60% at 50% 100%,
+    rgba(212, 240, 78, 0.08),
+    transparent 70%
+  );
 }
 :root[data-theme="dark"] .cta-box {
   background: linear-gradient(
@@ -2555,12 +2599,6 @@ footer {
     var(--ph1),
     color-mix(in srgb, var(--ph1) 35%, var(--fill))
   );
-}
-/* the two soft circles inside the call-to-action box: much fainter and still */
-:root[data-theme="dark"] .cta-box::before,
-:root[data-theme="dark"] .cta-box::after {
-  opacity: 0.22;
-  animation: none;
 }
 
 /* ===== LINE-BORDER CARDS =====
@@ -2626,53 +2664,311 @@ a.hi-hello .hi-go {
 a.hi-hello:hover .hi-go {
   transform: translateX(3px);
 }
+/* cart-extras.css: compact cart sidebar + recommendations + vouchers.
+   Loads after style.css. Uses the site's colour tokens, so light and dark mode both work. */
 
-/* "Four checks. Zero shortcuts." heading scrolls away normally, so it never sits on top of the cards.
-   The cards now stack right under the navigation bar. (Wide screens only: small screens already
-   show the cards as a normal list.) */
-.craft-head {
-  position: static;
-  z-index: auto;
+/* ---- compact sidebar ---- */
+.drawer {
+  padding: 16px 16px 14px;
+}
+.drawer > h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+.drawer .ci {
+  padding: 7px 0;
+}
+.drawer .ci:has(> .ci-img) {
+  grid-template-columns: 44px 1fr auto;
+  gap: 9px;
+}
+.drawer .ci-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.drawer .ci-info b {
+  font-size: 13px;
+}
+.drawer .ci-info small {
+  margin: 1px 0 4px;
+  font-size: 11px;
+}
+.drawer .ci-qty button {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+.drawer .ci-qty span {
+  min-width: 22px;
+  font-size: 12px;
+}
+.drawer .ci-r {
+  gap: 4px;
+  font-size: 13px;
+}
+.drawer .ci-r button {
+  width: 24px;
+  height: 24px;
+}
+.drawer .cart-empty {
+  padding: 18px 0;
+}
+.drawer .tot {
+  padding: 8px 0 2px;
+}
+.drawer .pill {
+  padding: 10px 16px;
+}
+
+/* ---- extras block ---- */
+.cx {
+  flex: none;
+  max-height: 42vh;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.cx-sec {
+  border-bottom: 1px solid var(--line);
+}
+.cx-sec[hidden] {
+  display: none;
+}
+.cx-sec > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cx-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.cx-sec > summary::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 9px;
+  transition: transform 0.2s;
+}
+.cx-sec[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+/* recommendations: one horizontal strip */
+.cx-reco {
+  display: flex;
+  gap: 8px;
+  padding: 0 0 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.cx-r {
+  flex: 0 0 148px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 8px;
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.cx-r-img {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--on);
+  background: linear-gradient(135deg, var(--fill), var(--pine));
+}
+.cx-r-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--panel);
+}
+.cx-r-t {
+  min-width: 0;
+}
+.cx-r-t b {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cx-r-t span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.cx-r-a {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.cx-r-a select {
+  flex: none;
+  width: 56px;
+  padding: 5px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.cx-add {
+  flex: 1;
+  border: 0;
+  border-radius: 99px;
+  padding: 5px 8px;
+  background: var(--fill);
+  color: var(--on);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cx-add:hover {
+  background: var(--pine);
+}
+
+/* vouchers (also used in the checkout summary) */
+.cx-vlist {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.cx-v {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px dashed color-mix(in srgb, var(--pine) 60%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mint) 14%, var(--bg));
+}
+.cx-v > i {
+  color: var(--pine);
+  font-size: 15px;
+}
+.cx-v-t {
+  min-width: 0;
+}
+.cx-v-t b {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.cx-v-t small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.cx-v button,
+.cx-vform button {
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 14px;
+  background: var(--fill);
+  color: var(--on);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cx-v button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.cx-v.is-on {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+.cx-v.is-on button {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.cx-v.is-off {
+  border-color: var(--line);
   background: none;
 }
-@media (min-width: 992px) {
-  .sk {
-    top: calc(104px + var(--n) * 18px);
-  }
+.cx-vform {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.cx-vform input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.cx-vform input::placeholder {
+  text-transform: none;
+}
+.cx-vmsg {
+  min-height: 0;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cx-vmsg:empty {
+  display: none;
 }
 
-/* Image slider: on big screens show one or two more cards so there is less empty space at the sides.
-   Small screens keep the original width. */
-@media (min-width: 1280px) {
-  .mrq {
-    width: min(1428px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
-  }
+/* discount lines under the subtotal */
+.cx-sum {
+  padding: 0 0 6px;
 }
-@media (min-width: 1600px) {
-  .mrq {
-    width: min(1676px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
-  }
+.cx-sum[hidden] {
+  display: none;
 }
-@media (min-width: 1900px) {
-  .mrq {
-    width: min(1924px, calc(100% - 2 * clamp(18px, 5vw, 60px)));
-  }
+.cx-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  font-size: 13px;
 }
-
-/* Footer: no social column. Brand on the left, the two link columns together on the right,
-   and the line above the copyright runs the full width of the screen. */
-footer {
-  --fp: clamp(18px, 5vw, 60px);
+.cx-disc {
+  color: var(--pine);
+  font-weight: 600;
 }
-.legal {
-  max-width: none;
-  margin: clamp(40px, 5vw, 72px) calc(-1 * var(--fp)) 0;
-  padding-inline: max(var(--fp), calc((100% + 2 * var(--fp) - 1280px) / 2));
+.cx-total {
+  padding-top: 6px;
+  font-size: 15px;
+  font-weight: 800;
 }
-@media (min-width: 992px) {
-  .fgrid {
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    column-gap: clamp(48px, 7vw, 120px);
-  }
+:root[data-theme="dark"] .cx-disc,
+:root[data-theme="dark"] .cx-v > i {
+  color: var(--accent);
 }
