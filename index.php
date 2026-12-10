@@ -370,9 +370,6 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     href="./products.php">Products</a>
             </div>
             <div>
-                <h4>Connect</h4><a href="#">Facebook</a><a href="#">Instagram</a><a href="#">LinkedIn</a>
-            </div>
-            <div>
                 <h4>Contact</h4><a href="tel:+639000000000">+63 900 000 0000</a><a
                     href="mailto:hello@example.com">hello@example.com</a><a href="#support">Support</a>
             </div>
