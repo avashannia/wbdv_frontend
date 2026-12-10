@@ -11,11 +11,11 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        <link rel="stylesheet" href="./css files/contactus_style.css">
-        <link rel="stylesheet" href="./css files/style.css">
+       <link rel="stylesheet" href="./css files/style.css">
+        <link rel="stylesheet" href="./css files/contactus_style.css?v=99">
 
-        <!-- ===== FontAwesome for icons ===== -->
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+        
     
         <script src="https://kit.fontawesome.com/493ae0299a.js" crossorigin="anonymous"></script>
     </head>
@@ -47,7 +47,6 @@
                     <div class="panel cols">
                         <div class="col">
                             <h4>Company</h4>
-                            <a href="./aboutus.php"><i class="fa-solid fa-building"></i>About CSSP</a>
                             <a href="./aboutus.php#overview"><i class="fa-solid fa-anchor"></i>Our Story</a>
                             <a href="./aboutus.php#owner"><i class="fa-solid fa-people-group"></i>Our Craft</a>
                             <a href="./aboutus.php#locations"><i class="fa-solid fa-house"></i>Location</a>
@@ -108,7 +107,7 @@
                             <span class="cu-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span>
                             <div>
                                 <strong>Workshop &amp; Base</strong>
-                                <span>34 Summerville Road, Antipolo, Rizal, Philippines</span>
+                                <span> Summerville Road, Brgy. Dela Paz, Antipolo, Rizal, Philippines</span>
                             </div>
                         </li>
 
@@ -210,7 +209,6 @@
             </div>
         </section>
 
-
         <!-- ===== FOOTER ===== -->
         <footer id="site-footer">
             <div class="wave" aria-hidden="true">
@@ -228,7 +226,7 @@
                 </div>
                 <div>
                     <h4>Contact</h4><a href="tel:+639000000000">+63 900 000 0000</a><a
-                    href="mailto:hello@example.com">hello@example.com</a><!--<a href="./index.php#support">Support</a>--><a href="./contactus.php">Support</a>
+                    href="mailto:hello@example.com">hello@example.com</a><a href="./contactus.php">Support</a>
                 </div>
             </div>
             <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>
@@ -456,9 +454,8 @@
 
         <div id="toastContainer"></div>
 
-
+        <script src="./js files/script.js"></script>
         <script src="./js files/aboutus_script.js"></script>
-        <script src="./JS Files/contactus_script.js"></script>
-        
+        <script src="./js files/contactus_script.js"></script>
     </body>
 </html>
