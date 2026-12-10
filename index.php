@@ -36,13 +36,19 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                 <div class="panel mega">
                     <div class="col">
                         <h4>Uniforms</h4>
-                        <div class="thumb"><i class="fa-solid fa-user-tie"></i></div>
+                        <div class="mega-feature-card">
+                            <img src="./assets/UNIFORM_MEGA MENU.png" />
+                        </div>
+                        <!-- <div class="thumb"><i class="fa-solid fa-user-tie"></i></div> -->
                         <p>Maritime &amp; Culinary Uniforms</p><a class="pill" href="./products.php#uniforms">Gear
                             Up</a>
                     </div>
                     <div class="col">
                         <h4>Safety Footwear</h4>
-                        <div class="thumb"><i class="fa-solid fa-shoe-prints"></i></div>
+                        <div class="mega-feature-card">
+                            <img src="./assets/SAFETYFOOTWEAR_MEGA MENU.png" />
+                        </div>
+                        <!-- <div class="thumb"><i class="fa-solid fa-shoe-prints"></i></div> -->
                         <p>Steel-toe Safety Shoe</p><a class="pill" href="./products.php#safety-footwears">Secure
                             Step</a>
                     </div>
@@ -52,8 +58,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                         class="fa-solid fa-chevron-down"></i></button>
                 <div class="panel cols">
                     <div class="col">
-                        <h4>Company</h4><a href="./aboutus.php"><i class="fa-solid fa-building"></i>About CSSP</a><a
-                            href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
+                        <h4>Company</h4>
+                        <a href="#story"><i class="fa-solid fa-anchor"></i>Our Story</a><a href="#craft"><i
                                 class="fa-solid fa-people-group"></i>Our Craft</a><a href="#contact"><i
                                 class="fa-solid fa-house"></i>Location</a>
                     </div>
@@ -370,8 +376,8 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     href="./products.php">Products</a>
             </div>
             <div>
-                <h4>Contact</h4><a href="tel:+639000000000">+63 900 000 0000</a><a
-                    href="mailto:hello@example.com">hello@example.com</a><a href="#support">Support</a>
+                <h4>Contact</h4><a href="tel:+639226537181">+63 922 653 7181</a><a
+                    href="mailto:csspgarments@gmail.com">csspgarments@gmail.com</a><a href="#support">Support</a>
             </div>
         </div>
         <div class="legal"><span>© 2026 CSSP Garments Trading</span><span>Privacy · Terms</span></div>
