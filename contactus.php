@@ -13,7 +13,7 @@
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
        <link rel="stylesheet" href="./css files/style.css?v=11">
-       <link rel="stylesheet" href="./css files/checkout-modal.css?v=3">
+       <link rel="stylesheet" href="./css files/checkout-modal.css?v=4">
        <link rel="stylesheet" href="./css files/contactus_style.css?v=100">
         
     
@@ -476,6 +476,6 @@
         <script src="./js files/shop-core.js"></script>
         <script src="./js files/cart-extras.js?v=5"></script>
         <script src="./js files/receipt.js"></script>
-        <script src="./js files/checkout-modal.js?v=4"></script>
+        <script src="./js files/checkout-modal.js?v=5"></script>
     </body>
 </html>

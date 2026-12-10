@@ -1,3 +1,7 @@
+.ov#checkout {
+  z-index: 500;
+}
+
 .cssp-checkout {
   width: min(720px, calc(100vw - 28px));
   max-height: min(92vh, 900px);

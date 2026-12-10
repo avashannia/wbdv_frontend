@@ -16,7 +16,7 @@
 
         <link rel="stylesheet" href="./css files/products_style.css?v=15">
         <link rel="stylesheet" href="./css files/style.css?v=10">
-        <link rel="stylesheet" href="./css files/checkout-modal.css?v=3">
+        <link rel="stylesheet" href="./css files/checkout-modal.css?v=4">
 
         <!-- ===== FontAwesome for icons ===== -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -845,6 +845,6 @@
         <script src="./js files/shop-core.js"></script>
         <script src="./js files/cart-extras.js?v=5"></script>
         <script src="./js files/receipt.js"></script>
-        <script src="./js files/checkout-modal.js?v=4"></script>
+        <script src="./js files/checkout-modal.js?v=5"></script>
     </body>
 </html>

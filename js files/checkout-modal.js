@@ -216,12 +216,15 @@
         syncUserFields();
         showStep(user ? 2 : 1);
         var drawer = document.getElementById("drawer"),
-          scrims = document.querySelectorAll("#cartScrim,.cart-scrim");
+          scrims = document.querySelectorAll("#cartScrim,.cart-scrim,.cart-backdrop");
         if (drawer) {
           drawer.classList.remove("open");
           drawer.setAttribute("aria-hidden", "true");
         }
-        scrims.forEach(function (scrim) { scrim.classList.remove("open"); });
+        scrims.forEach(function (scrim) {
+          scrim.classList.remove("open");
+          scrim.setAttribute("aria-hidden", "true");
+        });
         $("#checkout").classList.add("open");
         $("#checkout").setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-open");
