@@ -458,7 +458,7 @@ body .toast {
     padding: 10px 10px 14px;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 20px;  
     background: var(--panel);
     box-shadow: 0 8px 26px color-mix(in srgb, var(--ink) 7%, transparent);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
