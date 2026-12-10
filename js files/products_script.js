@@ -249,6 +249,7 @@
                   return reference.size === item.size;
                 }).label
             : "",
+          selected: item.selected !== false,
         };
       });
       if (!window.CSSPSiteState.setCart(cart)) {
@@ -295,14 +296,23 @@
     } else {
       cart.forEach(function (item, index) {
         itemCount += item.quantity;
-        total += item.price * item.quantity;
+        if (item.selected !== false) total += item.price * item.quantity;
 
         var row = document.createElement("div"),
           name = document.createElement("b"),
+          selection = document.createElement("label"),
+          checkbox = document.createElement("input"),
           detail = document.createElement("span"),
           price = document.createElement("span"),
           controls = document.createElement("div");
         row.className = "ci";
+        selection.className = "ci-select";
+        checkbox.type = "checkbox";
+        checkbox.checked = item.selected !== false;
+        checkbox.dataset.cartSelect = String(index);
+        checkbox.setAttribute("aria-label", "Select " + item.name + " for checkout");
+        selection.appendChild(checkbox);
+        selection.appendChild(document.createTextNode(" Checkout"));
         name.textContent = item.name;
         detail.className = "cart-item-detail";
         detail.textContent =
@@ -333,6 +343,7 @@
         );
         controls.appendChild(removeButton);
         row.dataset.index = String(index);
+        row.appendChild(selection);
         row.appendChild(name);
         row.appendChild(detail);
         row.appendChild(price);
@@ -436,6 +447,15 @@
   });
   cartBackdrop.addEventListener("click", closeOverlays);
   $("#drawer").addEventListener("click", function (event) {
+    var selection = event.target.closest("[data-cart-select]");
+    if (selection) {
+      var selectedItem = cart[Number(selection.dataset.cartSelect)];
+      if (!selectedItem) return;
+      selectedItem.selected = selection.checked;
+      saveCart();
+      renderCart();
+      return;
+    }
     var actionButton = event.target.closest("[data-cart-action]");
     if (!actionButton) return;
     var row = actionButton.closest(".ci"),
@@ -451,16 +471,24 @@
       cart[index].quantity -= 1;
       if (cart[index].quantity <= 0) cart.splice(index, 1);
     }
-    if (action === "remove") cart.splice(index, 1);
+    if (action === "remove") {
+      var removedItem = cart[index];
+      if (window.CSSPCartConfirm) {
+        window.CSSPCartConfirm.open("Remove this item from your cart?", function () {
+          var currentIndex = cart.findIndex(function (item) {
+            return item.sku === removedItem.sku && item.size === removedItem.size;
+          });
+          if (currentIndex < 0) return;
+          cart.splice(currentIndex, 1);
+          saveCart();
+          renderCart();
+        });
+        return;
+      }
+      cart.splice(index, 1);
+    }
     saveCart();
     renderCart();
-  });
-
-  $("[data-cart-clear]").addEventListener("click", function () {
-    cart = [];
-    saveCart();
-    renderCart();
-    showToast("Cart cleared.");
   });
 
   function openCheckout() {
@@ -878,22 +906,78 @@
     }
 
     matches.forEach(function (card) {
-      var row = document.createElement("div"),
+      var isShoes = card.dataset.sku.indexOf("SHO-") === 0,
+        references = isShoes ? shoeSizeReference : uniformSizeReference,
+        row = document.createElement("div"),
+        image = document.createElement("img"),
+        info = document.createElement("div"),
         name = document.createElement("b"),
         price = document.createElement("span"),
+        size = document.createElement("select"),
         add = document.createElement("button");
       row.className = "search-result";
+      image.className = "search-result-image";
+      image.src = card.dataset.front || $("img", card).src;
+      image.alt = "";
+      image.loading = "lazy";
       name.textContent = card.dataset.name;
       price.textContent = formatPrice(Number(card.dataset.price));
+      info.className = "search-result-info";
+      size.className = "search-size-pill";
+      size.setAttribute("aria-label", "Choose size for " + card.dataset.name);
+      var defaultSize = isShoes ? "8" : "M";
+      references.forEach(function (reference) {
+        var option = document.createElement("option");
+        option.value = reference.size;
+        option.textContent = reference.size;
+        option.selected = reference.size === defaultSize;
+        size.appendChild(option);
+      });
       add.type = "button";
       add.className = "pill";
-      add.textContent = "Choose";
+      add.textContent = "Add";
+      add.dataset.stockSku = card.dataset.sku;
+      add.disabled = !window.CSSPInventory ||
+        !Object.prototype.hasOwnProperty.call(window.CSSPInventory, card.dataset.sku) ||
+        Number(window.CSSPInventory[card.dataset.sku]) <= 0;
       add.addEventListener("click", function () {
-        closeOverlays();
-        openProductOptions(card);
+        var sku = card.dataset.sku,
+          selected = references.find(function (reference) { return reference.size === size.value; }),
+          stock = window.CSSPInventory && Number(window.CSSPInventory[sku]),
+          existing = cart.find(function (item) { return item.sku === sku && item.size === size.value; });
+        if (!selected) {
+          showToast("Choose a size before adding this product.");
+          return;
+        }
+        if (!Number.isFinite(stock) || stock <= 0) {
+          showToast(stock === 0 ? "This product is out of stock." : "Stock is still loading. Please try again.");
+          return;
+        }
+        if (existing && existing.quantity >= 999) {
+          showToast("A maximum of 999 units can be ordered per size.");
+          return;
+        }
+        if (existing) existing.quantity += 1;
+        else cart.push({
+          sku: sku,
+          name: card.dataset.name,
+          price: Number(card.dataset.price),
+          quantity: 1,
+          size: selected.size,
+          sizeLabel: isShoes
+            ? "PH " + selected.size + " (EU " + selected.eu + " · " + selected.length + ")"
+            : selected.label,
+          selected: true,
+        });
+        saveCart();
+        renderCart();
+        showToast(card.dataset.name + " added to your cart.");
       });
-      row.appendChild(name);
-      row.appendChild(price);
+      info.appendChild(name);
+      info.appendChild(price);
+      row.appendChild(image);
+      row.appendChild(info);
+      row.appendChild(size);
       row.appendChild(add);
       results.appendChild(row);
     });

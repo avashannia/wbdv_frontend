@@ -103,6 +103,7 @@
           quantity: parseInt((i && (i.quantity || i.qty)) || 1, 10) || 0,
           size: String((i && i.size) || ""),
           sizeLabel: String((i && i.sizeLabel) || ""),
+          selected: !i || i.selected !== false,
         };
       })
       .filter(function (i) {
@@ -112,7 +113,7 @@
   function subtotal() {
     return round2(
       cart().reduce(function (s, i) {
-        return s + i.price * i.quantity;
+        return s + (i.selected ? i.price * i.quantity : 0);
       }, 0),
     );
   }

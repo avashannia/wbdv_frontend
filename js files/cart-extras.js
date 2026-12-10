@@ -24,7 +24,7 @@
     }, 2400);
   }
   function blocked() {
-    var c = S.cart();
+    var c = S.cart().filter(function (item) { return item.selected; });
     if (!c.length) return "Add a product to your cart before checking out.";
     if (
       c.some(function (i) {
@@ -55,6 +55,57 @@
     },
     true,
   );
+
+  var confirmOverlay;
+  function confirmAction(message, action) {
+    if (!confirmOverlay) {
+      confirmOverlay = document.createElement("div");
+      confirmOverlay.className = "cart-confirm";
+      confirmOverlay.setAttribute("aria-hidden", "true");
+      confirmOverlay.innerHTML =
+        '<div class="cart-confirm-box" role="dialog" aria-modal="true" aria-labelledby="cartConfirmTitle">' +
+        '<span class="drawer-kicker">PLEASE CONFIRM</span><h3 id="cartConfirmTitle"></h3>' +
+        '<p>This change cannot be undone.</p><div class="cart-confirm-actions">' +
+        '<button type="button" class="pill o" data-confirm-cancel>Keep items</button>' +
+        '<button type="button" class="pill" data-confirm-yes>Confirm</button></div></div>';
+      document.body.appendChild(confirmOverlay);
+      confirmOverlay.addEventListener("click", function (event) {
+        if (event.target === confirmOverlay || event.target.closest("[data-confirm-cancel]")) {
+          confirmOverlay.classList.remove("open");
+          confirmOverlay.setAttribute("aria-hidden", "true");
+          return;
+        }
+        if (event.target.closest("[data-confirm-yes]")) {
+          var pending = confirmOverlay.pendingAction;
+          confirmOverlay.pendingAction = null;
+          confirmOverlay.classList.remove("open");
+          confirmOverlay.setAttribute("aria-hidden", "true");
+          if (pending) pending();
+        }
+      });
+    }
+    confirmOverlay.querySelector("#cartConfirmTitle").textContent = message;
+    confirmOverlay.pendingAction = action;
+    confirmOverlay.classList.add("open");
+    confirmOverlay.setAttribute("aria-hidden", "false");
+    confirmOverlay.querySelector("[data-confirm-cancel]").focus();
+  }
+  window.CSSPCartConfirm = { open: confirmAction };
+
+  document.addEventListener("click", function (event) {
+    var clear = event.target.closest && event.target.closest("[data-cart-clear]");
+    if (!clear) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    confirmAction("Clear all items from your cart?", function () {
+      if (window.CSSPSiteState.setCart([])) {
+        S.remove();
+        toast("Your cart has been cleared.");
+      } else {
+        toast("Your cart could not be cleared. Please try again.");
+      }
+    });
+  }, true);
 
   var drawer = document.getElementById("drawer");
   if (!drawer) return;
@@ -263,6 +314,7 @@
       quantity: 1,
       size: size,
       sizeLabel: label,
+      selected: true,
     };
     /* each page registers CSSPCartBridge so its own cart + sidebar update immediately */
     if (window.CSSPCartBridge && window.CSSPCartBridge.add) {

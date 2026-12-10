@@ -269,12 +269,14 @@
     }
     cart.forEach(function (item, index) {
       n += item.quantity;
-      t += item.price * item.quantity;
+      if (item.selected !== false) t += item.price * item.quantity;
       var im = itemImg(item),
         row = document.createElement("div"),
         pic = document.createElement("div"),
         info = document.createElement("div"),
         name = document.createElement("b"),
+        selection = document.createElement("label"),
+        checkbox = document.createElement("input"),
         meta = document.createElement("small"),
         qty = document.createElement("div"),
         right = document.createElement("div"),
@@ -294,6 +296,13 @@
         pic.appendChild(img);
       } else pic.innerHTML = icon;
       info.className = "ci-info";
+      selection.className = "ci-select";
+      checkbox.type = "checkbox";
+      checkbox.checked = item.selected !== false;
+      checkbox.dataset.cartSelect = String(index);
+      checkbox.setAttribute("aria-label", "Select " + item.name + " for checkout");
+      selection.appendChild(checkbox);
+      selection.appendChild(document.createTextNode(" Checkout"));
       name.textContent = item.name;
       meta.textContent =
         (item.sizeLabel
@@ -319,6 +328,7 @@
       remove.setAttribute("aria-label", "Remove " + item.name);
       remove.innerHTML = '<i class="fa-solid fa-trash"></i>';
       info.appendChild(name);
+      info.appendChild(selection);
       info.appendChild(meta);
       info.appendChild(qty);
       right.appendChild(price);
@@ -413,6 +423,15 @@
     }, 6000);
   }
   $("#cartList").onclick = function (e) {
+    var select = e.target.closest("[data-cart-select]");
+    if (select) {
+      var selectedItem = cart[Number(select.dataset.cartSelect)];
+      if (!selectedItem) return;
+      selectedItem.selected = select.checked;
+      saveCart();
+      renderCart();
+      return;
+    }
     var q = e.target.closest("[data-q]");
     if (q) {
       var it = cart[Number(q.dataset.i)];
@@ -431,21 +450,23 @@
     var b = e.target.closest("[data-rm]");
     var index = b ? Number(b.dataset.rm) : -1;
     if (Number.isInteger(index) && cart[index]) {
-      undoStack.push({ item: cart[index], index: index });
-      cart.splice(index, 1);
-      saveCart();
-      renderCart();
-      showUndo();
+      var item = cart[index];
+      if (window.CSSPCartConfirm) {
+        window.CSSPCartConfirm.open("Remove this item from your cart?", function () {
+          var currentIndex = cart.findIndex(function (entry) {
+            return entry.sku === item.sku && entry.size === item.size;
+          });
+          if (currentIndex < 0) return;
+          cart.splice(currentIndex, 1);
+          saveCart();
+          renderCart();
+        });
+      } else {
+        cart.splice(index, 1);
+        saveCart();
+        renderCart();
+      }
     }
-  };
-  var undoButton = $("#undoBtn");
-  if (undoButton) undoButton.onclick = function () {
-    var r = undoStack.pop();
-    if (!r) return;
-    cart.splice(Math.min(r.index, cart.length), 0, r.item);
-    saveCart();
-    renderCart();
-    showUndo();
   };
   window.CSSPSiteState.onCartChange(function (updatedCart) {
     cart = updatedCart;

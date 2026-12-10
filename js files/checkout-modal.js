@@ -3,7 +3,8 @@
   var   rates = { PHP: 1, USD: 0.0172, EUR: 0.0159 },
     currencies = { PH: "PHP", US: "USD", DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", BE: "EUR", AT: "EUR", PT: "EUR", IE: "EUR", GR: "EUR" },
   countryNames = { PH: "Philippines", US: "United States", DE: "Germany", FR: "France", ES: "Spain", IT: "Italy", NL: "Netherlands", BE: "Belgium", AT: "Austria", PT: "Portugal", IE: "Ireland", GR: "Greece" },
-    form, step = 1, user = null, csrf = "", authMode = "login", lastReceipt = null;
+    form, step = 1, user = null, csrf = "", authMode = "login", lastReceipt = null,
+    accountLoginOnly = false;
 
   function makeCheckout() {
     var existing = document.getElementById("checkoutForm");
@@ -46,7 +47,9 @@
     return symbol + Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function cart() {
-    return window.CSSPShop ? window.CSSPShop.cart() : [];
+    return window.CSSPShop
+      ? window.CSSPShop.cart().filter(function (item) { return item.selected; })
+      : [];
   }
   function subtotal() {
     return cart().reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0);
@@ -112,6 +115,7 @@
     $("#checkoutAccount").textContent = "Signed in as " + user.full_name + " (" + user.email + ").";
   }
   function open() {
+    accountLoginOnly = false;
     var lines = cart();
     if (!lines.length) return notify("Add a product to your cart before checking out.");
     if (lines.some(function (item) { return !item.sku || !item.size; })) return notify("Remove quote-only items from your cart before online checkout.");
@@ -134,6 +138,24 @@
       scrims.forEach(function (scrim) { scrim.classList.remove("open"); });
       $("#checkout").classList.add("open");
       document.body.classList.add("modal-open");
+    }).catch(function (error) { notify(error.message); });
+  }
+  function openLogin() {
+    accountLoginOnly = true;
+    refreshSession().then(function (ready) {
+      if (!ready) return;
+      if (user) {
+        window.location.href = "./account.php";
+        return;
+      }
+      form.reset();
+      $("#checkoutAuthError").textContent = "";
+      setAuthMode("login");
+      showStep(1);
+      $("#checkout").classList.add("open");
+      $("#checkout").setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      window.setTimeout(function () { $('input[name="auth_email"]', form).focus(); }, 100);
     }).catch(function (error) { notify(error.message); });
   }
   function close() {
@@ -281,6 +303,10 @@
       user = result.user;
       csrf = result.csrf_token || csrf;
       if (user.role === "owner" || user.role === "admin") { window.location.href = "./dashboard.php"; return; }
+      if (accountLoginOnly) {
+        window.location.href = "./account.php";
+        return;
+      }
       syncUserFields();
       showStep(2);
     } catch (error) {
@@ -347,7 +373,14 @@
         window.CSSPShop.setOrdersCount(window.CSSPShop.ordersCount() + 1);
         window.CSSPShop.remove();
       }
-      window.CSSPSiteState.setCart([]);
+      var purchased = {};
+      currentCart.forEach(function (item) {
+        purchased[item.sku + "\u0000" + item.size] = true;
+      });
+      var remaining = (window.CSSPSiteState.getCart() || []).filter(function (item) {
+        return !item.selected || !purchased[item.sku + "\u0000" + item.size];
+      });
+      window.CSSPSiteState.setCart(remaining);
       document.dispatchEvent(new CustomEvent("cssp:order-placed", { detail: order }));
       showStep(6);
       notify("Order " + order.order_no + " placed.");
@@ -513,7 +546,7 @@
     if (!lastReceipt || !window.CSSPReceipt) return;
     window.CSSPReceipt.download(lastReceipt).catch(function (error) { notify(error.message); });
   });
-  window.CSSPCheckout = { open: open };
+  window.CSSPCheckout = { open: open, openLogin: openLogin };
   getJson("./api/auth.php?action=session").then(function (session) {
     user = session.authenticated ? session.user : null;
     csrf = session.csrf_token || "";

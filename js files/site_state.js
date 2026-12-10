@@ -37,6 +37,7 @@
       quantity: quantity,
       size: typeof item.size === "string" ? item.size : "",
       sizeLabel: typeof item.sizeLabel === "string" ? item.sizeLabel : "",
+      selected: item.selected !== false,
     };
   }
 
