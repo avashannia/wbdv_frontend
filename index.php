@@ -138,7 +138,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Comfortable cuts and sturdy fabric for long shifts on deck, in the kitchen or on site.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/pillars/crew.jpg" alt="The CSSP crew at work" loading="lazy"
+                    <img src="assets/Index/crew.jpg" alt="The CSSP crew at work" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The crew</span>
                     <span class="pil-num">01</span>
@@ -150,7 +150,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Seams are pull-tested and every batch is checked before it leaves our shop.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="assets/pillars/quality.jpg" alt="Quality inspection of a uniform" loading="lazy"
+                    <img src="assets/Index/quality.jpg" alt="Quality inspection of a uniform" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The quality</span>
                     <span class="pil-num">02</span>
@@ -162,7 +162,7 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                     <p>Fast replies, honest prices and on-time delivery, from the first quote to the reorder.</p>
                 </div>
                 <div class="pil-img">
-                    <img src="./assets/pillars/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
+                    <img src="assets/Index/customer.jpg" alt="A CSSP customer receiving an order" loading="lazy"
                         onerror="this.remove()">
                     <span class="pil-tag">The customer</span>
                     <span class="pil-num">03</span>
