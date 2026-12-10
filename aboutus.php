@@ -11,8 +11,9 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        <link rel="stylesheet" href="./css files/about_style.css">
         <link rel="stylesheet" href="./css files/style.css">
+        <link rel="stylesheet" href="./css files/about_style.css">
+        
 
         <!-- ===== FontAwesome for icons ===== -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -289,7 +290,7 @@
                     <div class="ab-loc-grn-zones">
                         <div class="ab-loc-grn-entry">
                             <span class="ab-loc-grn-tag">PRIMARY BASE</span>
-                            <h3 class="ab-loc-grn-place">34 Summerville Road, Antipolo, Rizal</h3>
+                            <h3 class="ab-loc-grn-place">Summerville Road, Brgy. Dela Paz Antipolo, Rizal</h3>
                             <p class="ab-loc-grn-desc">
                             Our home base in Antipolo is where day-to-day operations stay closely connected, from order planning and fabric selection to specification checks, garment inspections, and organized batch coordination. Keeping these steps grounded at one location helps our team catch details early, maintain steady quality across every run, and keep communication clear from initial inquiry to final turnover.
                             </p>
