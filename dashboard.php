@@ -31,10 +31,11 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
   <link rel="icon" href="./assets/logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="./js files/site_state.js?v=1"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="./css files/dashboard.css?v=6">
+  <link rel="stylesheet" href="./css files/dashboard.css?v=7">
 </head>
 <body>
 <div class="app">
@@ -47,11 +48,11 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     </div>
     <div class="side-lbl">Workspace</div>
     <nav class="side-nav" id="sideNav">
-      <button class="on" data-view="overview"><em>01</em>Overview</button>
-      <button data-view="accounts"><em>02</em>User Accounts &amp; Logs</button>
-      <button data-view="products"><em>03</em>Product Workspace</button>
-      <button data-view="orders"><em>04</em>Orders</button>
-      <button data-view="inbox"><em>05</em>Messages &amp; Inbox</button>
+      <button class="on" data-view="overview"><i class="fa-solid fa-gauge-high"></i>Overview</button>
+      <button data-view="accounts"><i class="fa-solid fa-user-shield"></i>User Accounts &amp; Logs</button>
+      <button data-view="products"><i class="fa-solid fa-shirt"></i>Product Workspace</button>
+      <button data-view="orders"><i class="fa-solid fa-box-open"></i>Orders</button>
+      <button data-view="inbox"><i class="fa-solid fa-envelope-open-text"></i>Messages &amp; Inbox</button>
     </nav>
     <div class="side-foot">
       <a href="./products.php"><i class="fa-solid fa-arrow-left"></i>Back to shop</a>
@@ -74,21 +75,21 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     <section class="view on" id="v-overview">
       <div class="head">
         <div>
-          <p class="eyebrow">CSSP Garments Trading / People</p>
+          <p class="eyebrow"><i class="fa-solid fa-gauge-high"></i>CSSP Garments Trading / People</p>
           <h2>Welcome, <?= htmlspecialchars($dashboardUser['full_name'], ENT_QUOTES, 'UTF-8') ?>.</h2>
           <p class="sub">Manage account access and review recent sign-in activity.</p>
         </div>
-        <span class="chip y">Administrator view</span>
+        <span class="chip y"><i class="fa-solid fa-shield-halved"></i>Administrator view</span>
       </div>
       <div class="stats" id="stats"></div>
 
       <div class="grid2">
         <div class="card">
-          <div class="card-h"><h3>Recent sign-ins</h3><button class="link" data-go="accounts" data-tab="logs">View all logs</button></div>
+          <div class="card-h"><h3><i class="fa-solid fa-right-to-bracket"></i>Recent sign-ins</h3><button class="link" data-go="accounts" data-tab="logs">View all logs</button></div>
           <div id="recentLogs"></div>
         </div>
         <div class="card">
-          <div class="card-h"><h3>Needs attention</h3></div>
+          <div class="card-h"><h3><i class="fa-solid fa-bell"></i>Needs attention</h3></div>
           <div id="attention"></div>
         </div>
       </div>
@@ -98,7 +99,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     <section class="view" id="v-accounts">
       <div class="head">
         <div>
-          <p class="eyebrow">People &amp; access</p>
+          <p class="eyebrow"><i class="fa-solid fa-user-shield"></i>People &amp; access</p>
           <h2>Registered accounts</h2>
           <p class="sub">Review registrations, edit details and control account access in one place.</p>
         </div>
@@ -106,8 +107,8 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
       </div>
 
       <div class="tabs" id="tabs">
-        <button class="on" data-tab="users">User accounts</button>
-        <button data-tab="logs">Login logs</button>
+        <button class="on" data-tab="users"><i class="fa-solid fa-users"></i>User accounts</button>
+        <button data-tab="logs"><i class="fa-solid fa-clock-rotate-left"></i>Login logs</button>
       </div>
 
       <div class="bar">
@@ -116,7 +117,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
         <select id="f2"></select>
         <label class="sw"><input type="checkbox" id="showHidden"><span class="track"></span>Show hidden</label>
         <span class="count" id="count"></span>
-        <span class="chip y push">Administrator controls enabled</span>
+        <span class="chip y push"><i class="fa-solid fa-shield-halved"></i>Administrator controls enabled</span>
       </div>
 
       <div class="table-wrap">
@@ -130,7 +131,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     <section class="view" id="v-products">
       <div class="head">
         <div>
-          <p class="eyebrow">Catalog</p>
+          <p class="eyebrow"><i class="fa-solid fa-shirt"></i>Catalog</p>
           <h2>Product workspace</h2>
           <p class="sub">Update live quantities. Changes appear in the storefront catalog.</p>
         </div>
@@ -150,7 +151,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     <section class="view" id="v-orders">
       <div class="head">
         <div>
-          <p class="eyebrow">Sales</p>
+          <p class="eyebrow"><i class="fa-solid fa-box-open"></i>Sales</p>
           <h2>Customer orders</h2>
           <p class="sub">Review delivery details and update each order’s progress.</p>
         </div>
@@ -170,7 +171,7 @@ if (!in_array($dashboardUser['role'], array('owner', 'admin'), true)) {
     <section class="view" id="v-inbox">
       <div class="head">
         <div>
-          <p class="eyebrow">Customer care</p>
+          <p class="eyebrow"><i class="fa-solid fa-envelope-open-text"></i>Customer care</p>
           <h2>Messages &amp; Inbox</h2>
           <p class="sub">Quote requests, concerns, checkout notes, ratings and customer replies.</p>
         </div>
