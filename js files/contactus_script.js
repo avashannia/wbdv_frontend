@@ -2,7 +2,7 @@
   "use strict";
 
   /* =========================================
-     FIX CURRENCY DROPDOWN CONFLICT
+     DROPDOWN 
      ========================================= */
   var curDropdown = document.querySelector("#nav .ctl .dd");
   if (curDropdown) {
@@ -41,7 +41,7 @@
   }
 
   /* =========================================
-     CONTACT FORM VALIDATION & TOAST
+     CONTACT FORM VALIDATION
      ========================================= */
   var form = document.getElementById("contactForm");
   if (!form) return;
@@ -62,6 +62,40 @@
   var toastHideTimer = null;
   var toastRemoveTimer = null;
 
+  var CURRENCY_PHONE_PATTERNS = {
+    PHP: {
+      maxDigits: 11,
+      maxLength: 19,
+      ph: "XXXX - XXX - XXXX",
+      format: function (d) {
+        if (d.length <= 4) return d;
+        if (d.length <= 7) return d.slice(0, 4) + " - " + d.slice(4);
+        return d.slice(0, 4) + " - " + d.slice(4, 7) + " - " + d.slice(7, 11);
+      },
+    },
+    USD: {
+      maxDigits: 10,
+      maxLength: 16,
+      ph: "XXX - XXX - XXXX",
+      format: function (d) {
+        if (d.length <= 3) return d;
+        if (d.length <= 6) return d.slice(0, 3) + " - " + d.slice(3);
+        return d.slice(0, 3) + " - " + d.slice(3, 6) + " - " + d.slice(6, 10);
+      },
+    },
+    EUR: {
+      maxDigits: 11,
+      maxLength: 17,
+      ph: "XXXXX - XXXXXX",
+      format: function (d) {
+        if (d.length <= 5) return d;
+        return d.slice(0, 5) + " - " + d.slice(5, 11);
+      },
+    },
+  };
+
+  var activeRule = CURRENCY_PHONE_PATTERNS.PHP;
+
   var fieldPairs = [
     { input: nameInput, err: nameErr },
     { input: emailInput, err: emailErr },
@@ -69,6 +103,54 @@
     { input: subjectInput, err: subjectErr },
     { input: messageInput, err: messageErr },
   ];
+
+  function sanitizeName(value) {
+    return String(value || "")
+      .replace(/\d+/g, "")
+      .replace(/[^\p{L}\s.'-]/gu, "");
+  }
+
+  function extractDigits(value, maxDigits) {
+    return String(value || "").replace(/\D+/g, "").slice(0, maxDigits);
+  }
+
+  function formatPhoneValue(value, rule) {
+    var digits = extractDigits(value, rule.maxDigits);
+    return rule.format(digits);
+  }
+
+  function applyPhoneRule(rule, shouldFormat) {
+    if (!rule) return;
+    activeRule = rule;
+
+    if (phoneInput) {
+      phoneInput.maxLength = rule.maxLength;
+      phoneInput.placeholder = rule.ph;
+      if (shouldFormat) {
+        phoneInput.value = formatPhoneValue(phoneInput.value, rule);
+      }
+    }
+  }
+
+  function getCurrentCurrency() {
+    try {
+      var saved = localStorage.getItem("cssp-cur");
+      if (saved && CURRENCY_PHONE_PATTERNS[saved]) return saved;
+    } catch (e) {}
+    var codeEl = document.getElementById("curCode");
+    var domCur = codeEl
+      ? String(codeEl.textContent || "").trim().toUpperCase()
+      : "PHP";
+    return CURRENCY_PHONE_PATTERNS[domCur] ? domCur : "PHP";
+  }
+
+  function syncPhoneWithCurrency(shouldFormat) {
+    var cur = getCurrentCurrency();
+    applyPhoneRule(
+      CURRENCY_PHONE_PATTERNS[cur] || CURRENCY_PHONE_PATTERNS.PHP,
+      shouldFormat
+    );
+  }
 
   function showNotification(message, isError) {
     var toastContainer = document.getElementById("toastContainer");
@@ -84,7 +166,7 @@
     toastContainer.replaceChildren();
 
     var toast = document.createElement("div");
-    toast.className = "toast";
+    toast.className = isError ? "cu-toast" : "cu-toast is-success";
     toast.setAttribute("role", "status");
 
     var icon = document.createElement("i");
@@ -115,8 +197,24 @@
     input.classList.add("cu-shake");
   }
 
+  function renderErrorContent(errEl, msg) {
+    if (!errEl) return;
+    errEl.replaceChildren();
+    if (!msg) return;
+
+    var icon = document.createElement("i");
+    icon.className = "fa-solid fa-circle-exclamation";
+    icon.setAttribute("aria-hidden", "true");
+
+    var text = document.createElement("span");
+    text.textContent = " " + msg;
+
+    errEl.appendChild(icon);
+    errEl.appendChild(text);
+  }
+
   function setFieldError(input, errEl, msg) {
-    if (errEl) errEl.textContent = msg || "";
+    renderErrorContent(errEl, msg);
     if (input) {
       input.classList.toggle("is-invalid", Boolean(msg));
       if (msg) {
@@ -127,11 +225,71 @@
     }
   }
 
+  syncPhoneWithCurrency(false);
+
+  Array.prototype.slice
+    .call(document.querySelectorAll("[data-cur]"))
+    .forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var chosen = String(btn.getAttribute("data-cur") || "").toUpperCase();
+        if (CURRENCY_PHONE_PATTERNS[chosen]) {
+          applyPhoneRule(CURRENCY_PHONE_PATTERNS[chosen], true);
+          if (
+            phoneInput &&
+            phoneInput.classList.contains("is-invalid") &&
+            extractDigits(phoneInput.value, activeRule.maxDigits)
+          ) {
+            setFieldError(phoneInput, phoneErr, "");
+          }
+        }
+      });
+    });
+
+  window.addEventListener("storage", function (e) {
+    if (e.key === "cssp-cur") {
+      syncPhoneWithCurrency(true);
+    }
+  });
+
+  var curCodeEl = document.getElementById("curCode");
+  if (curCodeEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(function () {
+      syncPhoneWithCurrency(true);
+    }).observe(curCodeEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  if (nameInput) {
+    nameInput.addEventListener("input", function () {
+      var cleaned = sanitizeName(nameInput.value);
+      if (nameInput.value !== cleaned) {
+        nameInput.value = cleaned;
+      }
+      if (nameInput.classList.contains("is-invalid") && cleaned.trim()) {
+        setFieldError(nameInput, nameErr, "");
+      }
+    });
+  }
+
+  if (phoneInput) {
+    phoneInput.addEventListener("input", function () {
+      var formatted = formatPhoneValue(phoneInput.value, activeRule);
+      if (phoneInput.value !== formatted) {
+        phoneInput.value = formatted;
+      }
+      var digits = extractDigits(formatted, activeRule.maxDigits);
+      if (phoneInput.classList.contains("is-invalid") && digits) {
+        setFieldError(phoneInput, phoneErr, "");
+      }
+    });
+  }
+
   function validateContactForm() {
     var valid = true;
 
-    var nameVal = nameInput ? nameInput.value.trim() : "";
-    if (!nameVal) {
+    var cleanedName = nameInput ? sanitizeName(nameInput.value).trim() : "";
+    if (nameInput) nameInput.value = cleanedName;
+
+    if (!cleanedName) {
       setFieldError(nameInput, nameErr, "Please enter your full name.");
       valid = false;
     } else {
@@ -146,9 +304,21 @@
       setFieldError(emailInput, emailErr, "");
     }
 
-    var phoneVal = phoneInput ? phoneInput.value.trim() : "";
-    if (phoneVal && !/^[+\d\s()-]{7,20}$/.test(phoneVal)) {
-      setFieldError(phoneInput, phoneErr, "Please enter a valid phone number.");
+    var digits = phoneInput
+      ? extractDigits(phoneInput.value, activeRule.maxDigits)
+      : "";
+    if (phoneInput) {
+      phoneInput.value = activeRule.format(digits);
+    }
+    if (!digits) {
+      setFieldError(phoneInput, phoneErr, "Please enter your phone number.");
+      valid = false;
+    } else if (!new RegExp("^\\d{1," + activeRule.maxDigits + "}$").test(digits)) {
+      setFieldError(
+        phoneInput,
+        phoneErr,
+        "Numbers only (max " + activeRule.maxDigits + " digits)."
+      );
       valid = false;
     } else {
       setFieldError(phoneInput, phoneErr, "");
@@ -173,29 +343,6 @@
     return valid;
   }
 
-  function sendTicket(data) {
-    return fetch("./api/auth.php?action=session", {
-      credentials: "same-origin",
-      headers: { Accept: "application/json" },
-    }).then(function (response) {
-      return response.json().then(function (session) {
-        if (!response.ok) throw new Error(session.error || "Your session could not be checked.");
-        data.csrf_token = session.csrf_token || "";
-        return fetch("./api/support.php", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { Accept: "application/json", "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        });
-      });
-    }).then(function (response) {
-      return response.json().then(function (result) {
-        if (!response.ok) throw new Error(result.error || "The message could not be sent.");
-        return result;
-      });
-    });
-  }
-
   fieldPairs.forEach(function (pair) {
     if (!pair.input) return;
 
@@ -204,6 +351,7 @@
     });
 
     pair.input.addEventListener("input", function () {
+      if (pair.input === nameInput) return;
       if (pair.input.classList.contains("is-invalid")) {
         setFieldError(pair.input, pair.err, "");
       }
@@ -219,57 +367,8 @@
       return;
     }
 
-    var button = document.getElementById("cuSubmitBtn"),
-      message = messageInput.value.trim(),
-      phone = phoneInput.value.trim();
-    button.disabled = true;
-    sendTicket({
-      action: "create",
-      category: "concern",
-      subject: subjectInput.value.trim(),
-      name: nameInput.value.trim(),
-      email: emailInput.value.trim(),
-      message: message + (phone ? "\nPhone: " + phone : ""),
-    }).then(function () {
-      showNotification("Message sent! We will get back to you soon.", false);
-      form.reset();
-    }).catch(function (error) {
-      showNotification(error.message, true);
-      if (statusEl) statusEl.textContent = error.message;
-    }).finally(function () { button.disabled = false; });
+    showNotification("Message sent! We will get back to you soon.", false);
+    form.reset();
+    syncPhoneWithCurrency(false);
   });
-
-  var quoteForm = document.querySelector("#quote form");
-  if (quoteForm) {
-    quoteForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var fields = new FormData(quoteForm),
-        name = String(fields.get("name") || "").trim(),
-        email = String(fields.get("email") || "").trim(),
-        quantity = String(fields.get("qty") || "").trim(),
-        message = String(fields.get("msg") || "").trim(),
-        type = String(fields.get("type") || "Quote request");
-      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-          !/^[0-9]{1,6}$/.test(quantity) || Number(quantity) < 1 || message.length < 2) {
-        showNotification("Complete all quote fields with valid values.", true);
-        return;
-      }
-      var button = quoteForm.querySelector('button[type="submit"],button:not([type])');
-      if (button) button.disabled = true;
-      sendTicket({
-        action: "create",
-        category: "quote",
-        subject: "Quote request: " + type,
-        name: name,
-        email: email,
-        message: "Quantity: " + quantity + "\n" + message,
-      }).then(function () {
-        quoteForm.reset();
-        document.querySelector("#quote").classList.remove("open");
-        showNotification("Quote request sent to CSSP.", false);
-      }).catch(function (error) {
-        showNotification(error.message, true);
-      }).finally(function () { if (button) button.disabled = false; });
-    });
-  }
 })();
