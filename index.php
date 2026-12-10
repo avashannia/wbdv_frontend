@@ -113,9 +113,10 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
                                 the crew.</span></span></h1>
                     <p class="hi-sub">Quality garments, bulk orders and custom uniforms for crews, kitchens and teams.
                     </p>
-                    <div class="hi-cta"><button class="pill" data-open="quote">Order now</button><a class="pill o"
-                            href="#story">See how we work</a></div>
-                </div>
+                    <div class="hi-cta">
+                        <a class="pill" href="./products.php">Order now</a>
+                        <a class="pill o" href="./aboutus.php">See how we work</a></div>
+                    </div>
                 <div class="card-wrap">
                     <div class="card">
                         <div class="hero-media">
@@ -132,7 +133,6 @@ $cssp_acct_label = $cssp_first !== '' ? 'Your account' : 'Log in to your account
 
     <section class="intro" id="story">
         <div class="pils">
-            <!-- Add your photos: assets/pillars/crew.jpg, quality.jpg, customer.jpg (the colour block shows until then) -->
             <article class="pil rv" style="--n:0">
                 <div class="pil-head">
                     <h3>Made for the people who wear it.</h3>
